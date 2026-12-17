@@ -111,7 +111,7 @@ footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
 .blk{grid-template-columns:150px minmax(0,1fr) auto}
 .blk span{color:var(--mute);font-size:13px}
 @media(max-width:480px){.blk{grid-template-columns:minmax(0,1fr) auto}.blk span{grid-column:1/-1;grid-row:2}}
-em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-left:8px}
+em[class^=c-]{font-style:normal;font-weight:600;border-left-width:4px;border-left-style:solid;padding-left:8px}
 .c-rod{border-color:#257de0}.c-ser{border-color:#ff4a14}.c-tem{border-color:#00b894}.c-fon{border-color:#f2a600}.c-fz{border-color:#6a4ce2}.c-off{border-color:#a1a1aa;color:var(--mute)}
 .tot{display:flex;justify-content:space-between;background:var(--or);color:#fff;border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:600}
 .sr{margin-top:10px}.sr span{font-weight:600;font-size:13px}
@@ -173,39 +173,26 @@ em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-le
 <p class="kick">01</p><h2 class="t">Tu plan de entrenamiento</h2>
 
 <div class="ft"><div class="tx"><h3>Calendario semanal</h3><p>Cada lunes ves tu semana completa: qué toca cada día, cuántos kilómetros y qué tipo de sesión es. Los colores te dicen de un vistazo si es rodaje, series, tempo o fondo.</p></div>
-<div class="mock"><div class="mh">Semana del 14 al 20 dic <b>42 km</b></div>
-<div class="day"><span>Lun</span><em class="c-rod">Rodaje suave</em><i>8 km</i></div>
-<div class="day"><span>Mar</span><em class="c-ser">Series cortas</em><i>9 km</i></div>
-<div class="day"><span>Mié</span><em class="c-fz">Fuerza + movilidad</em><i>—</i></div>
-<div class="day"><span>Jue</span><em class="c-tem">Tempo por bloques</em><i>10 km</i></div>
-<div class="day"><span>Vie</span><em class="c-off">Descanso</em><i>—</i></div>
-<div class="day"><span>Sáb</span><em class="c-ser">Series largas</em><i>11 km</i></div>
-<div class="day"><span>Dom</span><em class="c-fon">Fondo</em><i>14 km</i></div></div></div>
+<div class="mock"><div class="mh">Semana del 14 al 20 dic</div>
+<div class="day"><span>Lun</span><em class="c-ser">Series largas · 6 × 1000 m</em><i>11 km</i></div>
+<div class="day"><span>Mar</span><em class="c-rod">Rodaje suave progresivo</em><i>8 km</i></div>
+<div class="day"><span>Mié</span><em class="c-ser">Series cortas · 12 × 400 m</em><i>10,9 km</i></div>
+<div class="day"><span>Jue</span><em class="c-tem">Tempo</em><i></i></div>
+<div class="day"><span>Vie</span><em class="c-tem">Cuestas</em><i></i></div>
+<div class="day"><span>Sáb</span><em class="c-fon">Fondo largo</em><i></i></div>
+<div class="day"><span>Dom</span><em class="c-off">Descanso</em><i></i></div></div></div>
 
 <div class="ft rev"><div class="tx"><h3>Sesión completa, bloque por bloque</h3><p>Cada entrenamiento trae calentamiento dinámico, la parte principal y soltura. Todo suma kilómetros, así sabes exactamente cuánto corres ese día y en la semana.</p></div>
 <div class="mock"><div class="mh">Series largas <b>11 km</b></div>
-<div class="blk"><em class="c-rod">Calentamiento dinámico</em><span>2 km suaves + movilidad y técnica</span><i>2 km</i></div>
-<div class="blk"><em class="c-ser">Series</em><span>5 × 1000 m · rec. 400 m trote · ritmo 4:30/km</span><i>6,6 km</i></div>
-<div class="blk"><em class="c-rod">Soltura</em><span>Trote regenerativo</span><i>2,4 km</i></div>
+<div class="blk"><em class="c-rod">Calentamiento</em><span>Trote suave 3 km + dinámico 10 min</span><i>3 km</i></div>
+<div class="blk"><em class="c-ser">Series</em><span>6 × 1000 m a 4:05/km · rec. 2 min trote</span><i>6 km</i></div>
+<div class="blk"><em class="c-rod">Soltura</em><span>Trote suave 2 km + estiramiento</span><i>2 km</i></div>
 <div class="tot">Kilometraje total <b>11 km</b></div></div></div>
 
 <div class="ft"><div class="tx"><h3>Dos días de series: largas y cortas</h3><p>Una sesión para construir resistencia a ritmo y otra para ganar velocidad. Tu coach ajusta repeticiones, distancia, recuperación y ritmo según cómo respondes.</p></div>
 <div class="mock"><div class="mh">Series de la semana</div>
-<div class="sr"><span>Cortas · 10 × 400 m</span><div class="bars"><i style="height:70%"></i>
-<i style="height:74%"></i>
-<i style="height:72%"></i>
-<i style="height:76%"></i>
-<i style="height:73%"></i>
-<i style="height:78%"></i>
-<i style="height:75%"></i>
-<i style="height:79%"></i>
-<i style="height:77%"></i>
-<i style="height:80%"></i></div></div>
-<div class="sr"><span>Largas · 5 × 1000 m</span><div class="bars"><i style="height:86%"></i>
-<i style="height:88%"></i>
-<i style="height:87%"></i>
-<i style="height:90%"></i>
-<i style="height:92%"></i></div></div></div></div>
+<div class="sr"><span>Cortas · 12 × 400 m a 3:20/km</span><div class="bars"><i style="height:70%"></i><i style="height:72%"></i><i style="height:71%"></i><i style="height:74%"></i><i style="height:73%"></i><i style="height:75%"></i><i style="height:74%"></i><i style="height:76%"></i><i style="height:75%"></i><i style="height:77%"></i><i style="height:76%"></i><i style="height:78%"></i></div></div>
+<div class="sr"><span>Largas · 6 × 1000 m a 4:05/km</span><div class="bars"><i style="height:86%"></i><i style="height:87%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:90%"></i><i style="height:91%"></i></div></div></div></div>
 
 <div class="ft rev"><div class="tx"><h3>Fuerza, estiramiento y movilidad</h3><p>Rutinas pensadas para corredores: correr más eficiente, prevenir lesiones y recuperar mejor. Según tu plan, entran 2 a 3 días por semana.</p></div>
 <div class="mock"><div class="mh">Complementos</div><div class="chips">
@@ -223,7 +210,7 @@ em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-le
 <p class="kick">02</p><h2 class="t">Análisis de tu entrenamiento</h2>
 
 <div class="ft"><div class="tx"><h3>Tu dashboard de resultados</h3><p>Kilómetros planificados contra realizados, semana a semana. Ves cuánto cumpliste, tu esfuerzo promedio y cómo crece tu volumen en las últimas 8 semanas.</p></div>
-<div class="mock"><div class="mh">Resultados</div><div class="kp k4"><div><b>38 / 42</b><span>km esta semana</span></div><div><b>266 / 282</b><span>km últimas 8 semanas</span></div><div><b>91%</b><span>sesiones cumplidas</span></div><div><b>6,8</b><span>esfuerzo · Bien</span></div></div>
+<div class="mock"><div class="mh">Resultados</div><div class="kp k4"><div><b>19 / 29,9</b><span>km esta semana</span></div><div><b>212 / 236</b><span>km últimas 8 semanas</span></div><div><b>91%</b><span>sesiones cumplidas</span></div><div><b>6,8</b><span>esfuerzo · Bien</span></div></div>
 <div class="ch"><div><i style="height:68%"></i><i class="o" style="height:64%"></i></div><div><i style="height:73%"></i><i class="o" style="height:70%"></i></div><div><i style="height:77%"></i><i class="o" style="height:77%"></i></div><div><i style="height:68%"></i><i class="o" style="height:61%"></i></div><div><i style="height:82%"></i><i class="o" style="height:80%"></i></div><div><i style="height:86%"></i><i class="o" style="height:84%"></i></div><div><i style="height:80%"></i><i class="o" style="height:75%"></i></div><div><i style="height:95%"></i><i class="o" style="height:86%"></i></div></div><div class="ley"><span class="g">Planificado</span><span class="o">Realizado</span></div></div></div>
 
 <div class="ft rev"><div class="tx"><h3>Registro y sensaciones</h3><p>Después de cada sesión anotas kilómetros, tiempo, parciales, cómo te sentiste y tu esfuerzo del 1 al 10. Tu coach lo lee y te responde ahí mismo.</p></div>
