@@ -70,7 +70,8 @@ create trigger al_registrarse after insert on auth.users
 create or replace function public.proteger_campos() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.es_coach() then return new; end if;
+  -- Sin usuario conectado (SQL Editor) o coach: se permite todo
+  if auth.uid() is null or public.es_coach() then return new; end if;
   if tg_table_name = 'profiles' then
     new.rol := old.rol; new.plan := old.plan; new.objetivo := old.objetivo;
     new.vence := old.vence; new.email := old.email;
