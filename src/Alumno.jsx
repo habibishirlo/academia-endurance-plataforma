@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import { TIPOS, kmBloque, kmTotal, texto, desdeAntigua } from './bloques.js'
 import { PLANES, OBJETIVOS, PRECIOS, SENSACIONES, DIAS, estado, iso, parse, hoy, sumar, lunes, corta, seg, seriesTxt } from './util.js'
 
 export default function Alumno({ id, esCoach, onVolver }) {
@@ -147,15 +148,12 @@ function Clave({ id }) {
 
 function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {
   const [resp, setResp] = useState('')
-  const principal = [seriesTxt(s), s.principal].filter(Boolean).join(' · ')
   return <div className="ses">
     <div className="ses-h"><b>{s.titulo}{s.km_plan ? <span className="kmp"> · {Number(s.km_plan)} km</span> : null}</b>
       {esCoach ? <button className="g sm" onClick={editar}>Editar</button>
         : <button className={r ? 'g sm' : 'sm'} onClick={registrar}>{r ? 'Editar registro' : 'Registrar'}</button>}
     </div>
-    {s.calentamiento && <small><b>Calentamiento:</b> {s.calentamiento}</small>}
-    {principal && <small><b>Principal:</b> {principal}</small>}
-    {s.soltura && <small><b>Soltura:</b> {s.soltura}</small>}
+    {desdeAntigua(s).map((b, i) => { const x = texto(b); return <small key={i}><b>{x.t}{x.km ? ` (${x.km} km)` : ''}:</b> {x.d}</small> })}
     {r ? <div className="log">
       <span className="done">✓ Hecho</span> {[r.km && r.km + ' km', r.tiempo, r.parciales?.length && 'parciales ' + r.parciales.join(', ')].filter(Boolean).join(' · ')}
       <br /><b>Sensación:</b> {r.sensacion || '—'} · esfuerzo {r.esfuerzo || '—'}/10
@@ -169,31 +167,35 @@ function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {
 }
 
 function Editor({ s, cerrar, hacer }) {
-  const [f, setF] = useState({
-    titulo: s.titulo || '', km_plan: s.km_plan ?? '', calentamiento: s.calentamiento ?? 'Calentamiento dinámico 10 min', principal: s.principal || '', soltura: s.soltura ?? 'Trote suave + estiramiento',
-    series: Boolean(s.series_n), series_n: s.series_n || 6, series_m: s.series_m || 1000, series_rec: s.series_rec || '2 min trote', series_ritmo: s.series_ritmo || '4:40'
-  })
-  const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+  const [titulo, setTitulo] = useState(s.titulo || '')
+  const [bs, setBs] = useState(() => desdeAntigua(s).map(b => ({ ...b })))
+  const total = kmTotal(bs)
+  const cambiar = (i, k, v) => setBs(bs.map((b, j) => j === i ? { ...b, [k]: v } : b))
+  const mover = (i, d) => { const n = [...bs]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setBs(n) }
   async function guardar(e) {
     e.preventDefault()
-    const { series, ...d } = f
-    const fila = { ...d, km_plan: d.km_plan === '' ? null : Number(String(d.km_plan).replace(',', '.')) || 0, series_n: series ? Number(d.series_n) || 1 : null, series_m: series ? Number(d.series_m) || 400 : null, series_rec: series ? d.series_rec : null, series_ritmo: series ? d.series_ritmo : null }
+    const iv = bs.find(b => ['series', 'tempo'].includes(b.tipo))
+    const fila = {
+      titulo, bloques: bs, km_plan: total,
+      calentamiento: '', principal: '', soltura: '',
+      series_n: iv ? Number(iv.reps) || 1 : null, series_m: iv ? Number(iv.metros) || 400 : null,
+      series_rec: iv ? iv.rec || '' : null, series_ritmo: iv ? iv.ritmo || '' : null
+    }
     const ok = await hacer(s.id ? supabase.from('sesiones').update(fila).eq('id', s.id) : supabase.from('sesiones').insert({ ...fila, fecha: s.fecha, alumno_id: s.alumno_id }))
     if (ok) cerrar()
   }
+  const L = { km: 'Km', ritmo: 'Ritmo /km', nota: 'Detalle', reps: 'Repeticiones', metros: 'Metros c/u', rec: 'Recuperación', rec_m: 'Metros de rec.', min: 'Minutos' }
   return <form className="ed" onSubmit={guardar}>
-    <div className="eg2"><label>Sesión<input required value={f.titulo} onChange={set('titulo')} placeholder="Ej.: Series largas" /></label>
-    <label>Km planificados (total)<input inputMode="decimal" value={f.km_plan} onChange={set('km_plan')} placeholder="10" /></label></div>
-    <label>Calentamiento<input value={f.calentamiento} onChange={set('calentamiento')} /></label>
-    <label>Parte principal (detalle)<input value={f.principal} onChange={set('principal')} /></label>
-    <label>Soltura<input value={f.soltura} onChange={set('soltura')} /></label>
-    <label className="chk"><input type="checkbox" checked={f.series} onChange={set('series')} /> Es una sesión de series</label>
-    {f.series && <div className="eg4">
-      <label>Repeticiones<input inputMode="numeric" value={f.series_n} onChange={set('series_n')} /></label>
-      <label>Metros<input inputMode="numeric" value={f.series_m} onChange={set('series_m')} /></label>
-      <label>Recuperación<input value={f.series_rec} onChange={set('series_rec')} /></label>
-      <label>Ritmo /km<input value={f.series_ritmo} onChange={set('series_ritmo')} /></label>
-    </div>}
+    <div className="eg2"><label>Nombre de la sesión<input required value={titulo} onChange={e => setTitulo(e.target.value)} placeholder="Ej.: Series largas" /></label>
+      <div className="kmtot"><span>Kilometraje total</span><b>{total} km</b></div></div>
+    {bs.map((b, i) => <div className="bloque" key={i}>
+      <div className="bq-h"><b>{TIPOS[b.tipo]?.n || b.tipo}</b><span className="kmp">{kmBloque(b) ? kmBloque(b) + ' km' : ''}</span>
+        <span className="bq-acc"><button type="button" className="g sm" onClick={() => mover(i, -1)} aria-label="Subir">↑</button><button type="button" className="g sm" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button><button type="button" className="g sm danger" onClick={() => setBs(bs.filter((_, j) => j !== i))}>Quitar</button></span></div>
+      <div className="bq-c">{(TIPOS[b.tipo]?.campos || ['nota']).map(c => <label key={c} className={c === 'nota' ? 'nota' : ''}>{L[c]}
+        <input inputMode={['km', 'reps', 'metros', 'rec_m', 'min'].includes(c) ? 'decimal' : undefined} value={b[c] ?? ''} onChange={e => cambiar(i, c, e.target.value)} /></label>)}</div>
+      {['series', 'tempo'].includes(b.tipo) && <small className="mute">Cuenta {b.reps || 0} × {b.metros || 0} m más la recuperación trotada entre repeticiones.</small>}
+    </div>)}
+    <div className="add">{Object.entries(TIPOS).map(([k, t]) => <button type="button" key={k} className="g sm" onClick={() => setBs([...bs, { tipo: k, ...t.def }])}>+ {t.n}</button>)}</div>
     <div className="bar"><button>Guardar</button><button type="button" className="g" onClick={cerrar}>Cancelar</button>
       {s.id && <button type="button" className="g danger" onClick={async () => { if (await hacer(supabase.from('sesiones').delete().eq('id', s.id))) cerrar() }}>Borrar sesión</button>}</div>
   </form>

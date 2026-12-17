@@ -96,3 +96,12 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#fafaf7,#1f1f23)}
 .clave{display:grid;grid-template-columns:minmax(0,320px) auto;gap:12px;align-items:end}
 .clave .bar{margin:0}.clave .msg{grid-column:1/-1}
 @media(max-width:600px){.clave{grid-template-columns:1fr}}
+
+.kmtot{background:var(--or);color:#fff;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center}
+.kmtot span{font-size:12px;opacity:.9}.kmtot b{font-size:24px;font-weight:900;line-height:1.1}
+.bloque{background:var(--card);border-radius:12px;padding:12px;border-left:4px solid var(--or)}
+.bq-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.bq-acc{margin-left:auto;display:flex;gap:6px}
+.bq-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bq-c .nota{grid-column:1/-1}
+.add{display:flex;flex-wrap:wrap;gap:6px}
