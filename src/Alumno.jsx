@@ -24,8 +24,11 @@ export default function Alumno({ id, esCoach, onVolver }) {
     setRes(Object.fromEntries((r || []).map(x => [x.sesion_id, x])))
     const desde = sumar(lunes(hoy()), -49)
     const { data: k } = await supabase.from('resultados').select('km, sesiones!inner(fecha)').eq('alumno_id', id).gte('sesiones.fecha', iso(desde))
-    const semanas = Array.from({ length: 8 }, (_, i) => ({ l: corta(sumar(desde, i * 7)), k: 0 }))
-    ;(k || []).forEach(x => { const i = Math.floor((parse(x.sesiones.fecha) - desde) / (7 * 864e5)); if (semanas[i]) semanas[i].k += Number(x.km) || 0 })
+    const { data: pl } = await supabase.from('sesiones').select('fecha, km_plan').eq('alumno_id', id).gte('fecha', iso(desde)).lte('fecha', iso(sumar(desde, 55)))
+    const semanas = Array.from({ length: 8 }, (_, i) => ({ l: corta(sumar(desde, i * 7)), k: 0, p: 0 }))
+    const idx = f => Math.floor((parse(f) - desde) / (7 * 864e5))
+    ;(k || []).forEach(x => { const i = idx(x.sesiones.fecha); if (semanas[i]) semanas[i].k += Number(x.km) || 0 })
+    ;(pl || []).forEach(x => { const i = idx(x.fecha); if (semanas[i]) semanas[i].p += Number(x.km_plan) || 0 })
     setKm(semanas)
   }
   useEffect(() => { cargar() }, [id, semana])
@@ -39,7 +42,10 @@ export default function Alumno({ id, esCoach, onVolver }) {
 
   if (!p) return <p>Cargando…</p>
   const est = estado(p)
-  const mx = Math.max(1, ...km.map(x => x.k))
+  const mx = Math.max(1, ...km.map(x => Math.max(x.k, x.p)))
+  const kmPlan = ses.reduce((t, x) => t + (Number(x.km_plan) || 0), 0)
+  const kmHecho = ses.reduce((t, x) => t + (Number(res[x.id]?.km) || 0), 0)
+  const f1 = n => Number.isInteger(n) ? n : n.toFixed(1)
   const hechas = ses.filter(s => res[s.id]).length
 
   async function copiarAnterior() {
@@ -58,7 +64,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
     {esCoach && <Suscripcion p={p} hacer={hacer} />}
 
     <div className="stats">
-      <div><b>{(km[7]?.k || 0).toFixed(1)} km</b><span>Esta semana</span></div>
+      <div><b>{f1(kmHecho)} / {f1(kmPlan)} km</b><span>Semana del {corta(semana)}: realizado / planificado</span></div>
       <div><b>{km.reduce((s, x) => s + x.k, 0).toFixed(1)} km</b><span>Últimas 8 semanas</span></div>
       <div><b><span className={`pill p-${est.k}`}>{est.txt}</span></b><span>{p.vence ? 'Vence ' + corta(parse(p.vence)) : 'Sin fecha de pago'}</span></div>
     </div>
@@ -71,7 +77,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
           <h2>Semana del {corta(semana)} al {corta(fin)}</h2>
           <button className="g sm" onClick={() => setSemana(sumar(semana, 7))} aria-label="Semana siguiente">→</button>
         </div>
-        <p className="sample">{hechas} de {ses.length} sesiones registradas</p>
+        <p className="sample">{hechas} de {ses.length} sesiones registradas · <b className="tot">Total: {f1(kmPlan)} km planificados · {f1(kmHecho)} km realizados</b></p>
         {esCoach && <div className="bar"><button className="g sm" onClick={copiarAnterior}>Copiar semana anterior</button></div>}
         {DIAS.map((d, i) => {
           const fecha = iso(sumar(semana, i))
@@ -94,7 +100,8 @@ export default function Alumno({ id, esCoach, onVolver }) {
       </div>
       <div>
         <div className="panel"><h2>Kilometraje semanal</h2>
-          <div className="km">{km.map((w, i) => <div key={i}><em>{Math.round(w.k)}</em><i style={{ height: (w.k / mx * 100) + '%' }} />{w.l}</div>)}</div>
+          <div className="km">{km.map((w, i) => <div key={i}><em>{Math.round(w.k)}<small>/{Math.round(w.p)}</small></em><span className="bars"><i className="plan" style={{ height: (w.p / mx * 100) + '%' }} /><i style={{ height: (w.k / mx * 100) + '%' }} /></span>{w.l}</div>)}</div>
+          <p className="sample">Barra gris: km planificados. Barra naranja: km realizados.</p>
         </div>
         {ses.filter(s => s.series_n).map(s => <Series key={s.id} s={s} r={res[s.id]} />)}
       </div>
@@ -142,7 +149,7 @@ function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {
   const [resp, setResp] = useState('')
   const principal = [seriesTxt(s), s.principal].filter(Boolean).join(' · ')
   return <div className="ses">
-    <div className="ses-h"><b>{s.titulo}</b>
+    <div className="ses-h"><b>{s.titulo}{s.km_plan ? <span className="kmp"> · {Number(s.km_plan)} km</span> : null}</b>
       {esCoach ? <button className="g sm" onClick={editar}>Editar</button>
         : <button className={r ? 'g sm' : 'sm'} onClick={registrar}>{r ? 'Editar registro' : 'Registrar'}</button>}
     </div>
@@ -163,19 +170,20 @@ function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {
 
 function Editor({ s, cerrar, hacer }) {
   const [f, setF] = useState({
-    titulo: s.titulo || '', calentamiento: s.calentamiento ?? 'Calentamiento dinámico 10 min', principal: s.principal || '', soltura: s.soltura ?? 'Trote suave + estiramiento',
+    titulo: s.titulo || '', km_plan: s.km_plan ?? '', calentamiento: s.calentamiento ?? 'Calentamiento dinámico 10 min', principal: s.principal || '', soltura: s.soltura ?? 'Trote suave + estiramiento',
     series: Boolean(s.series_n), series_n: s.series_n || 6, series_m: s.series_m || 1000, series_rec: s.series_rec || '2 min trote', series_ritmo: s.series_ritmo || '4:40'
   })
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   async function guardar(e) {
     e.preventDefault()
     const { series, ...d } = f
-    const fila = { ...d, series_n: series ? Number(d.series_n) || 1 : null, series_m: series ? Number(d.series_m) || 400 : null, series_rec: series ? d.series_rec : null, series_ritmo: series ? d.series_ritmo : null }
+    const fila = { ...d, km_plan: d.km_plan === '' ? null : Number(String(d.km_plan).replace(',', '.')) || 0, series_n: series ? Number(d.series_n) || 1 : null, series_m: series ? Number(d.series_m) || 400 : null, series_rec: series ? d.series_rec : null, series_ritmo: series ? d.series_ritmo : null }
     const ok = await hacer(s.id ? supabase.from('sesiones').update(fila).eq('id', s.id) : supabase.from('sesiones').insert({ ...fila, fecha: s.fecha, alumno_id: s.alumno_id }))
     if (ok) cerrar()
   }
   return <form className="ed" onSubmit={guardar}>
-    <label>Sesión<input required value={f.titulo} onChange={set('titulo')} placeholder="Ej.: Series largas" /></label>
+    <div className="eg2"><label>Sesión<input required value={f.titulo} onChange={set('titulo')} placeholder="Ej.: Series largas" /></label>
+    <label>Km planificados (total)<input inputMode="decimal" value={f.km_plan} onChange={set('km_plan')} placeholder="10" /></label></div>
     <label>Calentamiento<input value={f.calentamiento} onChange={set('calentamiento')} /></label>
     <label>Parte principal (detalle)<input value={f.principal} onChange={set('principal')} /></label>
     <label>Soltura<input value={f.soltura} onChange={set('soltura')} /></label>

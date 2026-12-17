@@ -80,7 +80,12 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#fafaf7,#1f1f23)}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}.chk input{min-height:auto;width:20px;height:20px}
 .km{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:20px}
 .km div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
-.km i{display:block;width:100%;background:var(--or);border-radius:6px 6px 0 0}
+.km .bars{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}
+.km i{display:block;flex:1;background:var(--or);border-radius:5px 5px 0 0}
+.km i.plan{background:var(--line)}
+.km em small{font-weight:400;color:var(--mute)}
+.tot{color:var(--ink)}.kmp{color:var(--or)}
+.eg2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
 .km em{font-style:normal;font-weight:800;color:var(--ink);font-size:13px}
 .rep{display:grid;grid-template-columns:60px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .rep .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}

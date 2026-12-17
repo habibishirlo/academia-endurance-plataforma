@@ -23,6 +23,7 @@ create table if not exists public.sesiones (
   calentamiento text not null default '',
   principal text not null default '',
   soltura text not null default '',
+  km_plan numeric(6,2) check (km_plan >= 0),
   series_n int check (series_n > 0),
   series_m int check (series_m > 0),
   series_rec text,
