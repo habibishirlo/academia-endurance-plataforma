@@ -120,6 +120,12 @@ drop policy if exists "coach borra resultados" on public.resultados;
 create policy "coach borra resultados" on public.resultados for delete
   using (public.es_coach());
 
+-- Las funciones internas no se pueden llamar desde fuera
+revoke execute on function public.nuevo_usuario() from public, anon, authenticated;
+revoke execute on function public.proteger_campos() from public, anon, authenticated;
+revoke execute on function public.es_coach() from public, anon;
+grant execute on function public.es_coach() to authenticated;
+
 -- 4. Hazte coach: después de registrarte en la plataforma con tu correo,
 --    cambia el correo de abajo por el tuyo y ejecuta solo esta línea.
 -- update public.profiles set rol = 'coach' where email = 'TU-CORREO@ejemplo.com';
