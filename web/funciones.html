@@ -112,7 +112,7 @@ footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
 .blk span{color:var(--mute);font-size:13px}
 @media(max-width:480px){.blk{grid-template-columns:minmax(0,1fr) auto}.blk span{grid-column:1/-1;grid-row:2}}
 em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-left:8px}
-.c-rod{border-color:#22a35a}.c-ser{border-color:#ff4a14}.c-tem{border-color:#e8b10a}.c-fon{border-color:#2f6fdb}.c-fz{border-color:#8b5cf6}.c-off{border-color:#a1a1aa;color:var(--mute)}
+.c-rod{border-color:#257de0}.c-ser{border-color:#ff4a14}.c-tem{border-color:#00b894}.c-fon{border-color:#f2a600}.c-fz{border-color:#6a4ce2}.c-off{border-color:#a1a1aa;color:var(--mute)}
 .tot{display:flex;justify-content:space-between;background:var(--or);color:#fff;border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:600}
 .sr{margin-top:10px}.sr span{font-weight:600;font-size:13px}
 .bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:6px}
@@ -126,16 +126,16 @@ em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-le
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .kp div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
 .dk .kp div{background:#26262b}
-.kp b{display:block;font-size:20px}.kp span{font-size:12px;color:var(--mute)}
+.kp b{display:block;font-size:22px;font-weight:800}.kp span{font-size:12px;color:var(--mute)}
 .kp .g{background:#e9f8ef!important;color:#14632f}.kp .g span{color:#14632f}
 .ch{display:flex;align-items:flex-end;gap:8px;height:150px}
 .ch.sm{height:110px}
-.ch div{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
-.ch i{flex:1;border-radius:5px 5px 0 0;background:#55555c}
+.ch div{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
+.ch i{flex:1;max-width:18px;border-radius:4px 4px 0 0;background:#3a3a41}
 .ch i.o{background:var(--or)}
 .ley{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mute)}
 .ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.ley .g::before{background:#55555c}.ley .o::before{background:var(--or)}
+.ley .g::before{background:#3a3a41}.ley .o::before{background:var(--or)}
 .ok{color:#22a35a;font-size:13px}
 .msg{border-radius:14px;padding:10px 12px;margin-top:10px;max-width:88%}
 .msg.me{background:var(--bg);margin-left:auto}
@@ -143,7 +143,7 @@ em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-le
 .msg.co{background:var(--or);color:#fff}
 .mock .msg{margin-left:0}.mock .msg.me{margin-left:auto}
 .pb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pb div{background:#26262b;border-radius:14px;padding:14px}
+.pb div{background:#111114;border-radius:12px;padding:14px;border-left:3px solid var(--or)}
 .pb span{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--or)}
 .pb b{display:block;font-size:26px}.pb em{font-style:normal;font-size:12px;color:var(--mute)}
 .cap{font-size:13px!important;margin-top:10px!important;color:var(--mute)}
@@ -235,10 +235,10 @@ em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-le
 
 <div class="ft"><div class="tx"><h3>Volumen por tipo de entrenamiento</h3><p>Mira cómo se reparte tu kilometraje entre rodajes suaves, series, tempo y fondos, y cuántos minutos de fuerza y movilidad sumas. Así cuidamos el equilibrio y evitamos el sobreentrenamiento.</p></div>
 <div class="mock"><div class="mh">Volumen por tipo · 8 semanas</div>
-<div class="tp"><span>Calentamiento, rodaje y soltura</span><b>168 km</b><div><i style="width:60%;background:#22a35a"></i></div></div>
-<div class="tp"><span>Series</span><b>48 km</b><div><i style="width:17%;background:#ff4a14"></i></div></div>
-<div class="tp"><span>Tempo</span><b>30 km</b><div><i style="width:11%;background:#e8b10a"></i></div></div>
-<div class="tp"><span>Fondo</span><b>36 km</b><div><i style="width:12%;background:#2f6fdb"></i></div></div>
+<div class="tp"><span>Calentamiento, rodaje y soltura</span><b>168 km</b><div><i style="width:60%;background:#338ced"></i></div></div>
+<div class="tp"><span>Series</span><b>48 km</b><div><i style="width:17%;background:#e76624"></i></div></div>
+<div class="tp"><span>Tempo</span><b>30 km</b><div><i style="width:11%;background:#00a888"></i></div></div>
+<div class="tp"><span>Fondo</span><b>36 km</b><div><i style="width:12%;background:#d28e05"></i></div></div>
 <p class="cap">Fuerza y movilidad: 420 min planificados</p></div></div>
 
 <div class="ft rev"><div class="tx"><h3>Predicción de carrera</h3><p>Con tus marcas personales calculamos tu tiempo estimado y tu ritmo por kilómetro en 5K, 10K, media maratón y maratón. Se actualiza cada vez que registras una nueva marca.</p></div>
