@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import Dashboard from './Dashboard.jsx'
+import Marcas from './Marcas.jsx'
 import { TIPOS, kmBloque, kmTotal, texto, desdeAntigua } from './bloques.js'
 import { PLANES, OBJETIVOS, PRECIOS, SENSACIONES, DIAS, estado, iso, parse, hoy, sumar, lunes, corta, seg, seriesTxt } from './util.js'
 
@@ -8,7 +10,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
   const [semana, setSemana] = useState(() => lunes(hoy()))
   const [ses, setSes] = useState([])
   const [res, setRes] = useState({})
-  const [km, setKm] = useState([])
+  const [version, setVersion] = useState(0)
   const [editando, setEditando] = useState(null)   // {fecha} o sesión
   const [registrando, setRegistrando] = useState(null)
   const [error, setError] = useState('')
@@ -23,14 +25,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
     const ids = (s || []).map(x => x.id)
     const { data: r } = ids.length ? await supabase.from('resultados').select('*').in('sesion_id', ids) : { data: [] }
     setRes(Object.fromEntries((r || []).map(x => [x.sesion_id, x])))
-    const desde = sumar(lunes(hoy()), -49)
-    const { data: k } = await supabase.from('resultados').select('km, sesiones!inner(fecha)').eq('alumno_id', id).gte('sesiones.fecha', iso(desde))
-    const { data: pl } = await supabase.from('sesiones').select('fecha, km_plan').eq('alumno_id', id).gte('fecha', iso(desde)).lte('fecha', iso(sumar(desde, 55)))
-    const semanas = Array.from({ length: 8 }, (_, i) => ({ l: corta(sumar(desde, i * 7)), k: 0, p: 0 }))
-    const idx = f => Math.floor((parse(f) - desde) / (7 * 864e5))
-    ;(k || []).forEach(x => { const i = idx(x.sesiones.fecha); if (semanas[i]) semanas[i].k += Number(x.km) || 0 })
-    ;(pl || []).forEach(x => { const i = idx(x.fecha); if (semanas[i]) semanas[i].p += Number(x.km_plan) || 0 })
-    setKm(semanas)
+    setVersion(v => v + 1)
   }
   useEffect(() => { cargar() }, [id, semana])
 
@@ -43,7 +38,6 @@ export default function Alumno({ id, esCoach, onVolver }) {
 
   if (!p) return <p>Cargando…</p>
   const est = estado(p)
-  const mx = Math.max(1, ...km.map(x => Math.max(x.k, x.p)))
   const kmPlan = ses.reduce((t, x) => t + (Number(x.km_plan) || 0), 0)
   const kmHecho = ses.reduce((t, x) => t + (Number(res[x.id]?.km) || 0), 0)
   const f1 = n => Number.isInteger(n) ? n : n.toFixed(1)
@@ -65,10 +59,9 @@ export default function Alumno({ id, esCoach, onVolver }) {
     {esCoach && <Suscripcion p={p} hacer={hacer} />}
 
     <div className="stats">
-      <div><b>{f1(kmHecho)} / {f1(kmPlan)} km</b><span>Semana del {corta(semana)}: realizado / planificado</span></div>
-      <div><b>{km.reduce((s, x) => s + x.k, 0).toFixed(1)} km</b><span>Últimas 8 semanas</span></div>
-      <div><b><span className={`pill p-${est.k}`}>{est.txt}</span></b><span>{p.vence ? 'Vence ' + corta(parse(p.vence)) : 'Sin fecha de pago'}</span></div>
+      <div><b><span className={`pill p-${est.k}`}>{est.txt}</span></b><span>{p.vence ? 'Pagado hasta ' + corta(parse(p.vence)) : 'Sin fecha de pago'}</span></div>
     </div>
+    <Dashboard id={id} version={version} />
     {error && <p className="err">{error}</p>}
 
     <div className="g2">
@@ -100,10 +93,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
         })}
       </div>
       <div>
-        <div className="panel"><h2>Kilometraje semanal</h2>
-          <div className="km">{km.map((w, i) => <div key={i}><em>{Math.round(w.k)}<small>/{Math.round(w.p)}</small></em><span className="bars"><i className="plan" style={{ height: (w.p / mx * 100) + '%' }} /><i style={{ height: (w.k / mx * 100) + '%' }} /></span>{w.l}</div>)}</div>
-          <p className="sample">Barra gris: km planificados. Barra naranja: km realizados.</p>
-        </div>
+        <Marcas id={id} />
         {ses.filter(s => s.series_n).map(s => <Series key={s.id} s={s} r={res[s.id]} />)}
       </div>
     </div>

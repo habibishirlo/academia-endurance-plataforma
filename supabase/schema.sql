@@ -48,6 +48,18 @@ create table if not exists public.resultados (
   creado timestamptz not null default now()
 );
 
+-- 3b. Marcas personales (PB)
+create table if not exists public.marcas (
+  id bigint generated always as identity primary key,
+  alumno_id uuid not null references public.profiles(id) on delete cascade,
+  distancia text not null,
+  tiempo text not null,
+  segundos int not null check (segundos > 0),
+  fecha date,
+  carrera text not null default '',
+  creado timestamptz not null default now()
+);
+
 -- ¿Quien está conectado es coach?
 create or replace function public.es_coach() returns boolean
 language sql stable security definer set search_path = public as $$
@@ -122,6 +134,14 @@ create policy "editar resultados" on public.resultados for update
 drop policy if exists "coach borra resultados" on public.resultados;
 create policy "coach borra resultados" on public.resultados for delete
   using (public.es_coach());
+
+alter table public.marcas enable row level security;
+create policy "ver marcas" on public.marcas for select using (alumno_id = auth.uid() or public.es_coach());
+create policy "crear marcas" on public.marcas for insert with check (alumno_id = auth.uid() or public.es_coach());
+create policy "editar marcas" on public.marcas for update using (alumno_id = auth.uid() or public.es_coach());
+create policy "borrar marcas" on public.marcas for delete using (alumno_id = auth.uid() or public.es_coach());
+grant select, insert, update, delete on public.marcas to authenticated;
+grant all on public.marcas to service_role;
 
 -- Permisos de las tablas para usuarios conectados (las reglas de arriba filtran las filas)
 grant select, update on public.profiles to authenticated;
