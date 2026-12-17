@@ -121,6 +121,11 @@ drop policy if exists "coach borra resultados" on public.resultados;
 create policy "coach borra resultados" on public.resultados for delete
   using (public.es_coach());
 
+-- Permisos de las tablas para usuarios conectados (las reglas de arriba filtran las filas)
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.sesiones to authenticated;
+grant select, insert, update, delete on public.resultados to authenticated;
+
 -- Las funciones internas no se pueden llamar desde fuera
 revoke execute on function public.nuevo_usuario() from public, anon, authenticated;
 revoke execute on function public.proteger_campos() from public, anon, authenticated;

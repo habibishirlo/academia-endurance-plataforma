@@ -8,6 +8,7 @@ export default function App() {
   const [sesion, setSesion] = useState(undefined)
   const [perfil, setPerfil] = useState(null)
   const [recuperando, setRecuperando] = useState(false)
+  const [fallo, setFallo] = useState('')
 
   useEffect(() => {
     if (!configurado) return
@@ -22,13 +23,14 @@ export default function App() {
   useEffect(() => {
     if (!sesion) { setPerfil(null); return }
     supabase.from('profiles').select('*').eq('id', sesion.user.id).single()
-      .then(({ data }) => setPerfil(data))
+      .then(({ data, error }) => { setPerfil(data); setFallo(error ? error.message : '') })
   }, [sesion])
 
   if (!configurado) return <Shell><div className="panel"><h2>Falta configurar Supabase</h2><p>Crea el archivo <code>.env.local</code> con los datos de <code>.env.example</code>, o agrega esas variables en Vercel.</p></div></Shell>
   if (sesion === undefined) return <Shell><p>Cargando…</p></Shell>
   if (recuperando) return <Shell><Login modo="nueva" alTerminar={() => setRecuperando(false)} /></Shell>
   if (!sesion) return <Shell><Login /></Shell>
+  if (fallo) return <Shell><div className="panel"><h2>No pudimos cargar tu perfil</h2><p className="err">{fallo}</p><button onClick={() => supabase.auth.signOut()}>Salir e intentar de nuevo</button></div></Shell>
   if (!perfil) return <Shell><p>Cargando tu perfil…</p></Shell>
 
   const salir = <button className="g sm" onClick={() => supabase.auth.signOut()}>Salir</button>
