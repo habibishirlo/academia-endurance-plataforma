@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciones · Academia Endurance</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f11);--soft:light-dark(#f5f3f0,#18181b);--ink:light-dark(#151517,#f2f2f0);--mute:light-dark(#5d5d64,#a6a6ad);--or:#ff4a14;--line:light-dark(#e6e3de,#2a2a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.nav{transition:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:700}
+.w{max-width:1180px;margin:0 auto;padding:0 22px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:170px;padding:0 30px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none;letter-spacing:.3px;border:2px solid #fff;color:#fff}
+.pill.fill{background:var(--or);border-color:var(--or)}
+.pill:focus-visible,a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.hero{position:relative;min-height:100svh;color:#fff;overflow:hidden;background:#0b0b0d}
+.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 26px;z-index:2}
+.logo{font-weight:800;font-size:22px;line-height:1;letter-spacing:.5px}
+.logo span{display:block;font-weight:500;font-size:12px;letter-spacing:5px;margin-top:4px;color:var(--or)}
+.menu{background:none;border:0;color:#fff;width:48px;height:48px;cursor:pointer;display:grid;place-content:center;gap:6px}
+.menu i{display:block;width:26px;height:2px;background:#fff}
+.nav{position:fixed;inset:0 0 0 auto;width:min(340px,86vw);background:#111114;color:#fff;z-index:20;padding:90px 34px;transform:translateX(100%);transition:transform .3s}
+.nav.on{transform:none}
+.nav a{display:block;font-size:22px;font-weight:600;text-decoration:none;padding:12px 0;border-bottom:1px solid #2a2a2e}
+.nav button{position:absolute;top:22px;right:22px}
+.hero .base{position:absolute;left:0;right:0;bottom:0;padding:0 26px 44px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;z-index:2}
+.hero h1{font-size:clamp(44px,7.5vw,96px);font-weight:800;letter-spacing:-1px}
+.hero h1 span{display:block;font-size:clamp(13px,1.4vw,16px);font-weight:500;letter-spacing:6px;color:#ffb48a;margin-top:10px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+section{padding:96px 0}
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.about h2{font-size:clamp(34px,4.6vw,54px)}
+.about p{font-size:18px;color:var(--mute);margin:0 0 16px}
+.about strong{color:var(--ink)}
+@media(max-width:820px){.about{grid-template-columns:1fr;gap:20px}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:64px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--soft);border-radius:22px;padding:30px 28px}
+.card b{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--or);color:#fff;font-size:18px;margin-bottom:18px}
+.card h3{font-size:22px;margin-bottom:8px}
+.card p{margin:0;color:var(--mute)}
+.pk{background:#111114;color:#f2f2f0}
+.pk h2{font-size:clamp(34px,4.6vw,54px);margin-bottom:8px}
+.pk .lead{color:#a6a6ad;max-width:42em;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.pl{background:#1b1b1f;border-radius:22px;padding:30px;display:flex;flex-direction:column;border:2px solid transparent}
+.pl.top{border-color:var(--or)}
+.pl .tag{font-size:13px;font-weight:600;color:var(--or);min-height:20px}
+.pl h3{font-size:24px;margin:6px 0 18px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big strong{font-size:64px;font-weight:800;line-height:1}
+.big span{font-weight:600;letter-spacing:2px;font-size:14px;color:#a6a6ad}
+.pl ul{list-style:none;padding:0;margin:22px 0 26px;flex:1}
+.pl li{padding:9px 0 9px 26px;border-top:1px solid #2c2c31;position:relative;font-size:15px}
+.pl li::before{content:"";position:absolute;left:3px;top:17px;width:11px;height:6px;border-left:2px solid var(--or);border-bottom:2px solid var(--or);transform:rotate(-45deg)}
+.pl .pill{min-width:0;width:100%}
+.pl.top .pill{background:var(--or);border-color:var(--or)}
+.note{font-size:14px;color:#8d8d95;margin-top:20px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:44px}
+@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+.steps div{border-top:3px solid var(--ink);padding-top:18px}
+.steps em{font-style:normal;font-weight:800;color:var(--or);font-size:15px}
+.steps h3{font-size:20px;margin:6px 0}
+.steps p{margin:0;color:var(--mute);font-size:15px}
+h2.t{font-size:clamp(34px,4.6vw,54px)}
+.faq{max-width:860px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{font-weight:600;font-size:19px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--or);font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--mute)}
+.end{background:var(--or);color:#111;text-align:center}
+.end h2{font-size:clamp(34px,5vw,60px);font-weight:800}
+.end p{font-size:19px;margin:12px auto 30px;max-width:32em}
+.end .pill{border-color:#111;color:#111}
+.end .pill.fill{background:#111;color:#fff;border-color:#111}
+.end .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+footer{background:#0b0b0d;color:#c9c9cf;padding:56px 0 30px;font-size:15px}
+footer .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end}
+footer .links{display:flex;gap:12px;flex-wrap:wrap}
+footer .pill{min-height:48px;min-width:0;font-size:15px}
+footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
+@media(max-width:700px){footer .w{grid-template-columns:1fr}}
+.fh{background:#0b0b0d;color:#fff;padding:120px 0 80px;position:relative;background-image:radial-gradient(circle at 85% 110%,#ff6a2a 0,#5a1d0b 30%,#0b0b0d 62%)}
+.fh .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 26px}
+.fh h1{font-size:clamp(52px,8vw,104px);font-weight:800;letter-spacing:-1px}
+.fh .sub{font-size:19px;color:#d4d4d8;max-width:36em;margin:18px 0 30px}
+.fh .cta{display:flex;gap:14px;flex-wrap:wrap}
+.kick{font-weight:700;letter-spacing:5px;color:var(--or);font-size:13px;margin:0 0 10px}
+.ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center;margin-top:72px}
+.ft.rev .tx{order:2}
+.ft h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}
+.ft p{font-size:17px;color:var(--mute);margin:0}
+@media(max-width:820px){.ft{grid-template-columns:1fr;gap:22px;margin-top:56px}.ft.rev .tx{order:0}}
+.mock{background:var(--soft);border-radius:22px;padding:22px;font-size:14px;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.dk{background:#111114;color:#f2f2f0}.dk .ft p{color:#a6a6ad}.dk .mock{background:#1b1b1f;--mute:#a6a6ad;--line:#2c2c31}
+.mh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:12px}
+.mh b{color:var(--or)}
+.day,.blk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.day span{font-weight:600;color:var(--mute)}
+.day i,.blk i{font-style:normal;font-weight:700}
+.blk{grid-template-columns:150px minmax(0,1fr) auto}
+.blk span{color:var(--mute);font-size:13px}
+@media(max-width:480px){.blk{grid-template-columns:minmax(0,1fr) auto}.blk span{grid-column:1/-1;grid-row:2}}
+em[class^=c-]{font-style:normal;font-weight:600;border-left:4px solid;padding-left:8px}
+.c-rod{border-color:#22a35a}.c-ser{border-color:#ff4a14}.c-tem{border-color:#e8b10a}.c-fon{border-color:#2f6fdb}.c-fz{border-color:#8b5cf6}.c-off{border-color:#a1a1aa;color:var(--mute)}
+.tot{display:flex;justify-content:space-between;background:var(--or);color:#fff;border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:600}
+.sr{margin-top:10px}.sr span{font-weight:600;font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:6px}
+.bars i{flex:1;background:var(--or);border-radius:6px 6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500}
+.pz{background:#fff2e6;color:#8a3b00;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:10px}
+.pz small{font-weight:500}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.kv span{color:var(--mute)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kp div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.dk .kp div{background:#26262b}
+.kp b{display:block;font-size:20px}.kp span{font-size:12px;color:var(--mute)}
+.kp .g{background:#e9f8ef!important;color:#14632f}.kp .g span{color:#14632f}
+.ch{display:flex;align-items:flex-end;gap:8px;height:150px}
+.ch.sm{height:110px}
+.ch div{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.ch i{flex:1;border-radius:5px 5px 0 0;background:#55555c}
+.ch i.o{background:var(--or)}
+.ley{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mute)}
+.ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ley .g::before{background:#55555c}.ley .o::before{background:var(--or)}
+.ok{color:#22a35a;font-size:13px}
+.msg{border-radius:14px;padding:10px 12px;margin-top:10px;max-width:88%}
+.msg.me{background:var(--bg);margin-left:auto}
+.dk .msg.me{background:#26262b}
+.msg.co{background:var(--or);color:#fff}
+.mock .msg{margin-left:0}.mock .msg.me{margin-left:auto}
+.pb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb div{background:#26262b;border-radius:14px;padding:14px}
+.pb span{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--or)}
+.pb b{display:block;font-size:26px}.pb em{font-style:normal;font-size:12px;color:var(--mute)}
+.cap{font-size:13px!important;margin-top:10px!important;color:var(--mute)}
+.phone{max-width:300px;margin:0 auto;background:#151517;border-radius:40px;padding:14px;color:#f2f2f0}
+.phone .scr{background:#fff;color:#151517;border-radius:28px;padding:26px 18px;--mute:#5d5d64;--line:#e6e3de}
+.phone button{width:100%;margin-top:14px;min-height:44px;border:0;border-radius:999px;background:var(--or);color:#fff;font:600 15px Poppins,sans-serif}
+.more{margin-top:56px}
+.dk .pill:not(.fill){border-color:#fff}
+.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:10px}
+.tp div{grid-column:1/-1;height:10px;background:#26262b;border-radius:6px;overflow:hidden}
+.tp i{display:block;height:100%;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="fh">
+<div class="top"><a class="logo" href="index.html" style="text-decoration:none">ACADEMIA<span>ENDURANCE</span></a>
+<button class="menu" id="open" aria-label="Abrir menú"><i></i><i></i><i></i></button></div>
+<div class="w"><p class="kick">LA PLATAFORMA</p><h1>Funciones</h1>
+<p class="sub">Todo lo que necesitas para entrenar con método: tu plan, tu análisis y tu coach, en un solo lugar. Para tu primer 5K o tu maratón.</p>
+<div class="cta"><a class="pill fill" href="index.html#planes">VER PLANES</a><a class="pill" href="https://endurance-plataforma-omega.vercel.app">ENTRAR</a></div></div>
+</header>
+<nav class="nav" id="nav" aria-label="Menú"><button class="menu" id="close" aria-label="Cerrar menú"><i style="transform:rotate(45deg) translate(5px,5px)"></i><i style="transform:rotate(-45deg) translate(1px,-1px)"></i></button>
+<a href="index.html">Inicio</a><a href="#plan">Tu plan</a><a href="#analisis">Análisis</a><a href="#coach">Acompañamiento</a><a href="index.html#planes">Planes</a><a href="https://endurance-plataforma-omega.vercel.app">Iniciar sesión</a></nav>
+
+<section id="plan"><div class="w">
+<p class="kick">01</p><h2 class="t">Tu plan de entrenamiento</h2>
+
+<div class="ft"><div class="tx"><h3>Calendario semanal</h3><p>Cada lunes ves tu semana completa: qué toca cada día, cuántos kilómetros y qué tipo de sesión es. Los colores te dicen de un vistazo si es rodaje, series, tempo o fondo.</p></div>
+<div class="mock"><div class="mh">Semana del 14 al 20 dic <b>42 km</b></div>
+<div class="day"><span>Lun</span><em class="c-rod">Rodaje suave</em><i>8 km</i></div>
+<div class="day"><span>Mar</span><em class="c-ser">Series cortas</em><i>9 km</i></div>
+<div class="day"><span>Mié</span><em class="c-fz">Fuerza + movilidad</em><i>—</i></div>
+<div class="day"><span>Jue</span><em class="c-tem">Tempo por bloques</em><i>10 km</i></div>
+<div class="day"><span>Vie</span><em class="c-off">Descanso</em><i>—</i></div>
+<div class="day"><span>Sáb</span><em class="c-ser">Series largas</em><i>11 km</i></div>
+<div class="day"><span>Dom</span><em class="c-fon">Fondo</em><i>14 km</i></div></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Sesión completa, bloque por bloque</h3><p>Cada entrenamiento trae calentamiento dinámico, la parte principal y soltura. Todo suma kilómetros, así sabes exactamente cuánto corres ese día y en la semana.</p></div>
+<div class="mock"><div class="mh">Series largas <b>11 km</b></div>
+<div class="blk"><em class="c-rod">Calentamiento dinámico</em><span>2 km suaves + movilidad y técnica</span><i>2 km</i></div>
+<div class="blk"><em class="c-ser">Series</em><span>5 × 1000 m · rec. 400 m trote · ritmo 4:30/km</span><i>6,6 km</i></div>
+<div class="blk"><em class="c-rod">Soltura</em><span>Trote regenerativo</span><i>2,4 km</i></div>
+<div class="tot">Kilometraje total <b>11 km</b></div></div></div>
+
+<div class="ft"><div class="tx"><h3>Dos días de series: largas y cortas</h3><p>Una sesión para construir resistencia a ritmo y otra para ganar velocidad. Tu coach ajusta repeticiones, distancia, recuperación y ritmo según cómo respondes.</p></div>
+<div class="mock"><div class="mh">Series de la semana</div>
+<div class="sr"><span>Cortas · 10 × 400 m</span><div class="bars"><i style="height:70%"></i>
+<i style="height:74%"></i>
+<i style="height:72%"></i>
+<i style="height:76%"></i>
+<i style="height:73%"></i>
+<i style="height:78%"></i>
+<i style="height:75%"></i>
+<i style="height:79%"></i>
+<i style="height:77%"></i>
+<i style="height:80%"></i></div></div>
+<div class="sr"><span>Largas · 5 × 1000 m</span><div class="bars"><i style="height:86%"></i>
+<i style="height:88%"></i>
+<i style="height:87%"></i>
+<i style="height:90%"></i>
+<i style="height:92%"></i></div></div></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Fuerza, estiramiento y movilidad</h3><p>Rutinas pensadas para corredores: correr más eficiente, prevenir lesiones y recuperar mejor. Según tu plan, entran 2 a 3 días por semana.</p></div>
+<div class="mock"><div class="mh">Complementos</div><div class="chips">
+<span>Sentadilla búlgara</span><span>Puente de glúteo</span><span>Elevación de talones</span><span>Plancha lateral</span><span>Movilidad de cadera</span><span>Tobillo y pie</span><span>Estiramiento de isquios</span><span>Core antirotación</span></div></div></div>
+
+<div class="ft"><div class="tx"><h3>Pausas sin perder lo pagado</h3><p>¿Viaje, enfermedad o lesión? Tu coach registra la pausa y esos días se suman a tu fecha de pago. Cuando vuelves, el plan se retoma desde donde estás.</p></div>
+<div class="mock"><div class="mh">Pausas</div>
+<div class="pz">En pausa · Viaje<br><small>21 – 27 dic · 7 días</small></div>
+<div class="kv"><span>Pagado hasta</span><b><s>10 ene</s> → 17 ene</b></div></div></div>
+
+<div class="more"><a class="pill fill" href="index.html#planes">VER PLANES</a></div>
+</div></section>
+
+<section id="analisis" class="dk"><div class="w">
+<p class="kick">02</p><h2 class="t">Análisis de tu entrenamiento</h2>
+
+<div class="ft"><div class="tx"><h3>Tu dashboard de resultados</h3><p>Kilómetros planificados contra realizados, semana a semana. Ves cuánto cumpliste, tu esfuerzo promedio y cómo crece tu volumen en las últimas 8 semanas.</p></div>
+<div class="mock"><div class="mh">Resultados</div><div class="kp k4"><div><b>38 / 42</b><span>km esta semana</span></div><div><b>266 / 282</b><span>km últimas 8 semanas</span></div><div><b>91%</b><span>sesiones cumplidas</span></div><div><b>6,8</b><span>esfuerzo · Bien</span></div></div>
+<div class="ch"><div><i style="height:68%"></i><i class="o" style="height:64%"></i></div><div><i style="height:73%"></i><i class="o" style="height:70%"></i></div><div><i style="height:77%"></i><i class="o" style="height:77%"></i></div><div><i style="height:68%"></i><i class="o" style="height:61%"></i></div><div><i style="height:82%"></i><i class="o" style="height:80%"></i></div><div><i style="height:86%"></i><i class="o" style="height:84%"></i></div><div><i style="height:80%"></i><i class="o" style="height:75%"></i></div><div><i style="height:95%"></i><i class="o" style="height:86%"></i></div></div><div class="ley"><span class="g">Planificado</span><span class="o">Realizado</span></div></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Registro y sensaciones</h3><p>Después de cada sesión anotas kilómetros, tiempo, parciales, cómo te sentiste y tu esfuerzo del 1 al 10. Tu coach lo lee y te responde ahí mismo.</p></div>
+<div class="mock"><div class="mh">Series largas <span class="ok">✓ Hecho</span></div>
+<div class="kv"><span>Distancia</span><b>11,2 km</b></div><div class="kv"><span>Tiempo</span><b>58:40</b></div>
+<div class="kv"><span>Sensación</span><b>Bien</b></div><div class="kv"><span>Esfuerzo</span><b>7 / 10</b></div>
+<div class="msg me">Las últimas dos me costaron, pero mantuve el ritmo.</div>
+<div class="msg co"><b>Coach:</b> ¡Muy bien! La próxima semana bajamos la recuperación a 300 m.</div></div></div>
+
+<div class="ft"><div class="tx"><h3>Volumen por tipo de entrenamiento</h3><p>Mira cómo se reparte tu kilometraje entre rodajes suaves, series, tempo y fondos, y cuántos minutos de fuerza y movilidad sumas. Así cuidamos el equilibrio y evitamos el sobreentrenamiento.</p></div>
+<div class="mock"><div class="mh">Volumen por tipo · 8 semanas</div>
+<div class="tp"><span>Calentamiento, rodaje y soltura</span><b>168 km</b><div><i style="width:60%;background:#22a35a"></i></div></div>
+<div class="tp"><span>Series</span><b>48 km</b><div><i style="width:17%;background:#ff4a14"></i></div></div>
+<div class="tp"><span>Tempo</span><b>30 km</b><div><i style="width:11%;background:#e8b10a"></i></div></div>
+<div class="tp"><span>Fondo</span><b>36 km</b><div><i style="width:12%;background:#2f6fdb"></i></div></div>
+<p class="cap">Fuerza y movilidad: 420 min planificados</p></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Predicción de carrera</h3><p>Con tus marcas personales calculamos tu tiempo estimado y tu ritmo por kilómetro en 5K, 10K, media maratón y maratón. Se actualiza cada vez que registras una nueva marca.</p></div>
+<div class="mock"><div class="mh">Predicción de carrera</div><div class="pb">
+<div><span>5K</span><b>22:40</b><em>4:32/km</em></div><div><span>10K</span><b>47:15</b><em>4:43/km</em></div>
+<div><span>21K</span><b>1:44:20</b><em>4:57/km</em></div><div><span>42K</span><b>3:37:30</b><em>5:09/km</em></div></div></div></div>
+
+<div class="ft"><div class="tx"><h3>Tus marcas personales</h3><p>Guarda tus mejores tiempos en 5K, 10K, 21K y 42K, con fecha y carrera. Tu historial completo queda en tu cuenta para ver cuánto has mejorado.</p></div>
+<div class="mock"><div class="mh">Marcas personales (PB)</div><div class="pb">
+<div><span>5K</span><b>22:40</b><em>Carrera de ejemplo</em></div><div><span>10K</span><b>47:15</b><em>Carrera de ejemplo</em></div>
+<div><span>21K</span><b>1:44:30</b><em>Carrera de ejemplo</em></div><div><span>42K</span><b>3:49:10</b><em>Carrera de ejemplo</em></div></div></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Progreso en tus series</h3><p>Registra el parcial de cada repetición y mira en un gráfico si vas parejo, si te caes al final o si ya estás listo para apretar el ritmo.</p></div>
+<div class="mock"><div class="mh">Parciales · 6 × 800 m</div><div class="ch sm"><div><i class="o" style="height:80%"></i></div><div><i class="o" style="height:84%"></i></div><div><i class="o" style="height:82%"></i></div><div><i class="o" style="height:86%"></i></div><div><i class="o" style="height:84%"></i></div><div><i class="o" style="height:90%"></i></div></div><p class="cap">3:38 · 3:36 · 3:37 · 3:35 · 3:36 · 3:33</p></div></div>
+
+<div class="more"><a class="pill fill" href="index.html#planes">VER PLANES</a></div>
+</div></section>
+
+<section id="coach"><div class="w">
+<p class="kick">03</p><h2 class="t">Acompañamiento</h2>
+
+<div class="ft"><div class="tx"><h3>Tu coach siempre contigo</h3><p>Mensajes, llamadas y sesiones virtuales agendadas. Revisamos tus resultados, resolvemos dudas y ajustamos tu plan cada semana. Nunca entrenas solo.</p></div>
+<div class="mock"><div class="mh">Próxima sesión virtual</div>
+<div class="kv"><span>Revisión mensual</span><b>Jue 7:00 p. m.</b></div>
+<div class="msg co"><b>Coach:</b> Antes de la carrera vemos estrategia y ritmos por kilómetro.</div>
+<div class="msg me">¡Perfecto, ahí estaré!</div></div></div>
+
+<div class="ft rev"><div class="tx"><h3>Online o presencial</h3><p>Entrena desde cualquier país con el plan online, o súmate a nuestras clases presenciales en Lima. Si faltas a una clase presencial, no la pierdes: pasa al mes siguiente.</p></div>
+<div class="mock"><div class="mh">Clases presenciales</div><div class="kp"><div><b>12</b><span>del mes</span></div><div><b>7</b><span>asistió</span></div><div class="g"><b>5</b><span>le quedan</span></div></div>
+<p class="cap">Las clases que no usas pasan a tu siguiente pago.</p></div></div>
+
+<div class="ft"><div class="tx"><h3>En tu celular o tu computadora</h3><p>Tu plataforma funciona en el navegador, sin descargar nada. Entras con tu correo y contraseña, y tu información es privada: solo tú y tu coach la ven.</p></div>
+<div class="mock phone"><div class="scr"><div class="mh">Hola 👋 <b>Hoy</b></div><div class="day"><span>Hoy</span><em class="c-ser">Series cortas</em><i>9 km</i></div><button type="button" tabindex="-1">Registrar</button></div></div></div>
+</div></section>
+
+<section class="end"><div class="w">
+<h2>Empieza tu próximo objetivo</h2>
+<p>Elige tu plan y agendamos una reunión virtual para armar tu primera semana.</p>
+<div class="cta"><a class="pill fill" href="index.html#planes">VER PLANES</a><a class="pill" href="https://endurance-plataforma-omega.vercel.app">YA SOY ALUMNO</a></div>
+</div></section>
+
+<footer><div class="w">
+<div><div class="logo">ACADEMIA<span>ENDURANCE</span></div><p style="margin:14px 0 0">Lima, Perú · Entrenamiento online y presencial</p></div>
+<div class="links"><a class="pill" href="https://endurance-plataforma-omega.vercel.app">Iniciar sesión</a><a class="pill fill" href="index.html#planes">Comprar</a></div>
+<small>© Academia Endurance</small>
+</div></footer>
+
+<script>
+{
+const nav=document.getElementById('nav');
+document.getElementById('open').onclick=()=>nav.classList.add('on');
+document.getElementById('close').onclick=()=>nav.classList.remove('on');
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('on')));
+}
+</script>
+</body>
+</html>
