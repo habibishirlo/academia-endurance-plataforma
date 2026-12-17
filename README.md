@@ -4,6 +4,10 @@ Plataforma de coaching de running: cada alumno entra con su correo y contraseña
 
 Hecha con React + Vite, Supabase (cuentas y base de datos) y Vercel (publicación).
 
+## Estado actual
+- Base de datos: proyecto de Supabase `kvxaavbnbzjdsjqykivp`, con el esquema de `supabase/schema.sql` ya aplicado.
+- Publicación: proyecto de Vercel `endurance-plataforma`, enlazado a este repositorio. Cada cambio en `main` se publica solo.
+
 ## Puesta en marcha (una sola vez)
 
 ### 1. Supabase
