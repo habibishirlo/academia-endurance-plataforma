@@ -125,6 +125,7 @@ create policy "coach borra resultados" on public.resultados for delete
 grant select, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.sesiones to authenticated;
 grant select, insert, update, delete on public.resultados to authenticated;
+grant all on public.profiles, public.sesiones, public.resultados to service_role;
 
 -- Las funciones internas no se pueden llamar desde fuera
 revoke execute on function public.nuevo_usuario() from public, anon, authenticated;
