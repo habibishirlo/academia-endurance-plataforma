@@ -114,7 +114,28 @@ function Suscripcion({ p, hacer }) {
     <label>Objetivo<select value={f.objetivo} onChange={e => setF({ ...f, objetivo: e.target.value })}><option value="">—</option>{OBJETIVOS.map(x => <option key={x}>{x}</option>)}</select></label>
     <label>Pagado hasta<input type="date" value={f.vence} onChange={e => setF({ ...f, vence: e.target.value })} /></label>
     <div className="bar"><button type="button" className="g" onClick={renovar}>+1 mes</button><button>Guardar</button></div>
+    <Clave id={p.id} />
   </form>
+}
+
+function Clave({ id }) {
+  const [abierto, setAbierto] = useState(false)
+  const [clave, setClave] = useState('')
+  const [msg, setMsg] = useState('')
+  async function cambiar() {
+    setMsg('')
+    if (clave.length < 8) { setMsg('Mínimo 8 caracteres.'); return }
+    const { data, error } = await supabase.functions.invoke('clave', { body: { user_id: id, password: clave } })
+    const err = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : data?.error
+    setMsg(err || 'Contraseña cambiada. Pásasela a tu alumno.')
+    if (!err) setClave('')
+  }
+  if (!abierto) return <button type="button" className="link full" onClick={() => setAbierto(true)}>Asignar nueva contraseña al alumno</button>
+  return <div className="clave full">
+    <label>Nueva contraseña para el alumno<input type="text" value={clave} onChange={e => setClave(e.target.value)} autoComplete="off" /></label>
+    <div className="bar"><button type="button" onClick={cambiar}>Cambiar contraseña</button><button type="button" className="g" onClick={() => { setAbierto(false); setMsg('') }}>Cerrar</button></div>
+    {msg && <p className="msg">{msg}</p>}
+  </div>
 }
 
 function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {

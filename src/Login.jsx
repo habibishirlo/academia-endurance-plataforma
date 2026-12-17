@@ -6,6 +6,7 @@ export default function Login({ modo: inicial = 'entrar', alTerminar }) {
   const [f, setF] = useState({ email: '', pass: '', nombre: '', pais: '' })
   const [msg, setMsg] = useState('')
   const [cargando, setCargando] = useState(false)
+  const [ver, setVer] = useState(false)
   const set = k => e => setF({ ...f, [k]: e.target.value })
 
   async function enviar(e) {
@@ -13,8 +14,10 @@ export default function Login({ modo: inicial = 'entrar', alTerminar }) {
     let r
     if (modo === 'entrar') r = await supabase.auth.signInWithPassword({ email: f.email, password: f.pass })
     if (modo === 'registro') {
-      r = await supabase.auth.signUp({ email: f.email, password: f.pass, options: { data: { nombre: f.nombre, pais: f.pais }, emailRedirectTo: location.origin } })
-      if (!r.error && !r.data.session) setMsg('Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego entra aquí.')
+      // Se crea la cuenta ya confirmada, sin depender de correos
+      const { data, error } = await supabase.functions.invoke('registro', { body: { email: f.email, password: f.pass, nombre: f.nombre, pais: f.pais } })
+      let err = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : data?.error
+      r = err ? { error: { message: err } } : await supabase.auth.signInWithPassword({ email: f.email, password: f.pass })
     }
     if (modo === 'olvido') {
       r = await supabase.auth.resetPasswordForEmail(f.email, { redirectTo: location.origin })
@@ -36,7 +39,11 @@ export default function Login({ modo: inicial = 'entrar', alTerminar }) {
       <label>País<input required value={f.pais} onChange={set('pais')} autoComplete="country-name" /></label>
     </>}
     {modo !== 'nueva' && <label>Correo<input type="email" required value={f.email} onChange={set('email')} autoComplete="email" /></label>}
-    {modo !== 'olvido' && <label>Contraseña<input type="password" required minLength={8} value={f.pass} onChange={set('pass')} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} /></label>}
+    {modo !== 'olvido' && <label>Contraseña<div className="pass">
+      <input type={ver ? 'text' : 'password'} required minLength={8} value={f.pass} onChange={set('pass')} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} />
+      <button type="button" className="g sm" onClick={() => setVer(!ver)} aria-pressed={ver}>{ver ? 'Ocultar' : 'Ver'}</button>
+    </div></label>}
+    {modo === 'olvido' && <p className="msg mute">Te enviaremos un enlace a tu correo. Si no te llega, escríbele a tu coach y te asigna una contraseña nueva al momento.</p>}
     <button disabled={cargando}>{cargando ? 'Un momento…' : { entrar: 'Entrar', registro: 'Crear cuenta', olvido: 'Enviar enlace', nueva: 'Guardar contraseña' }[modo]}</button>
     {msg && <p className="msg">{msg}</p>}
     {modo !== 'nueva' && <div className="links">

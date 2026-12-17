@@ -85,3 +85,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#fafaf7,#1f1f23)}
 .rep{display:grid;grid-template-columns:60px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .rep .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
 .rep .t i{display:block;height:100%;background:var(--ink)}
+
+.pass{display:flex;gap:8px}.pass input{flex:1}
+.subs .full{grid-column:1/-1;justify-self:start}
+.clave{display:grid;grid-template-columns:minmax(0,320px) auto;gap:12px;align-items:end}
+.clave .bar{margin:0}.clave .msg{grid-column:1/-1}
+@media(max-width:600px){.clave{grid-template-columns:1fr}}
