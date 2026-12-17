@@ -155,6 +155,74 @@ revoke execute on function public.proteger_campos() from public, anon, authentic
 revoke execute on function public.es_coach() from public, anon;
 grant execute on function public.es_coach() to authenticated;
 
+-- 5. Modalidad, pagos, pausas y asistencia presencial
+alter table public.profiles add column if not exists modalidad text not null default 'online' check (modalidad in ('online','presencial'));
+alter table public.profiles add column if not exists clases_mes int not null default 12 check (clases_mes > 0);
+
+create table if not exists public.pagos (
+  id bigint generated always as identity primary key,
+  alumno_id uuid not null references public.profiles(id) on delete cascade,
+  desde date not null,
+  hasta date not null check (hasta >= desde),
+  monto numeric(8,2),
+  clases int check (clases >= 0),
+  arrastre int not null default 0 check (arrastre >= 0),
+  nota text not null default '',
+  creado timestamptz not null default now()
+);
+create index if not exists pagos_alumno on public.pagos(alumno_id, desde);
+
+create table if not exists public.pausas (
+  id bigint generated always as identity primary key,
+  alumno_id uuid not null references public.profiles(id) on delete cascade,
+  desde date not null,
+  hasta date not null check (hasta >= desde),
+  motivo text not null default '',
+  creado timestamptz not null default now()
+);
+
+create table if not exists public.asistencias (
+  id bigint generated always as identity primary key,
+  alumno_id uuid not null references public.profiles(id) on delete cascade,
+  fecha date not null,
+  creado timestamptz not null default now(),
+  unique (alumno_id, fecha)
+);
+
+create or replace function public.proteger_campos() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.es_coach() then return new; end if;
+  if tg_table_name = 'profiles' then
+    new.rol := old.rol; new.plan := old.plan; new.objetivo := old.objetivo;
+    new.vence := old.vence; new.email := old.email;
+    new.modalidad := old.modalidad; new.clases_mes := old.clases_mes;
+  elsif tg_table_name = 'resultados' then
+    if tg_op = 'INSERT' then new.respuesta_coach := '';
+    else new.respuesta_coach := old.respuesta_coach; end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.proteger_campos() from public, anon, authenticated;
+
+alter table public.pagos enable row level security;
+alter table public.pausas enable row level security;
+alter table public.asistencias enable row level security;
+drop policy if exists "ver pagos" on public.pagos;
+create policy "ver pagos" on public.pagos for select using (alumno_id = auth.uid() or public.es_coach());
+drop policy if exists "coach pagos" on public.pagos;
+create policy "coach pagos" on public.pagos for all using (public.es_coach()) with check (public.es_coach());
+drop policy if exists "ver pausas" on public.pausas;
+create policy "ver pausas" on public.pausas for select using (alumno_id = auth.uid() or public.es_coach());
+drop policy if exists "coach pausas" on public.pausas;
+create policy "coach pausas" on public.pausas for all using (public.es_coach()) with check (public.es_coach());
+drop policy if exists "ver asistencias" on public.asistencias;
+create policy "ver asistencias" on public.asistencias for select using (alumno_id = auth.uid() or public.es_coach());
+drop policy if exists "coach asistencias" on public.asistencias;
+create policy "coach asistencias" on public.asistencias for all using (public.es_coach()) with check (public.es_coach());
+grant select, insert, update, delete on public.pagos, public.pausas, public.asistencias to authenticated;
+grant all on public.pagos, public.pausas, public.asistencias to service_role;
+
 -- 4. Hazte coach: después de registrarte en la plataforma con tu correo,
 --    cambia el correo de abajo por el tuyo y ejecuta solo esta línea.
 -- update public.profiles set rol = 'coach' where email = 'TU-CORREO@ejemplo.com';

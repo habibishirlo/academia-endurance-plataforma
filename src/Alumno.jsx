@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 import Dashboard from './Dashboard.jsx'
 import Marcas from './Marcas.jsx'
+import Pagos from './Pagos.jsx'
 import { TIPOS, kmBloque, kmTotal, texto, desdeAntigua } from './bloques.js'
-import { PLANES, OBJETIVOS, PRECIOS, SENSACIONES, DIAS, estado, iso, parse, hoy, sumar, lunes, corta, seg, seriesTxt } from './util.js'
+import { MODALIDADES, SENSACIONES, DIAS, estado, iso, parse, hoy, sumar, lunes, corta, seg, seriesTxt } from './util.js'
 
 export default function Alumno({ id, esCoach, onVolver }) {
   const [p, setP] = useState(null)
@@ -14,6 +15,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
   const [editando, setEditando] = useState(null)   // {fecha} o sesión
   const [registrando, setRegistrando] = useState(null)
   const [error, setError] = useState('')
+  const [pausas, setPausas] = useState([])
 
   const fin = sumar(semana, 6)
   async function cargar() {
@@ -22,6 +24,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
       supabase.from('sesiones').select('*').eq('alumno_id', id).gte('fecha', iso(semana)).lte('fecha', iso(fin)).order('fecha').order('id')
     ])
     setP(perfil); setSes(s || [])
+    supabase.from('pausas').select('*').eq('alumno_id', id).lte('desde', iso(fin)).gte('hasta', iso(semana)).then(({ data }) => setPausas(data || []))
     const ids = (s || []).map(x => x.id)
     const { data: r } = ids.length ? await supabase.from('resultados').select('*').in('sesion_id', ids) : { data: [] }
     setRes(Object.fromEntries((r || []).map(x => [x.sesion_id, x])))
@@ -52,15 +55,14 @@ export default function Alumno({ id, esCoach, onVolver }) {
   return <>
     <div className="head">
       <div className="av">{(p.nombre || p.email)[0].toUpperCase()}</div>
-      <div><h1>{p.nombre || p.email}</h1><p>{p.plan || 'Sin plan'} · Objetivo {p.objetivo || '—'} · {p.pais}</p></div>
+      <div><h1>{p.nombre || p.email}</h1><p>{MODALIDADES[p.modalidad] || 'Online'} · {p.modalidad === 'presencial' ? p.clases_mes + ' clases/mes' : (p.plan || 'Sin plan')} · Objetivo {p.objetivo || '—'} · {p.pais}</p></div>
       {esCoach && <button className="g back" onClick={onVolver}>← Volver al panel</button>}
     </div>
-
-    {esCoach && <Suscripcion p={p} hacer={hacer} />}
 
     <div className="stats">
       <div><b><span className={`pill p-${est.k}`}>{est.txt}</span></b><span>{p.vence ? 'Pagado hasta ' + corta(parse(p.vence)) : 'Sin fecha de pago'}</span></div>
     </div>
+    <Pagos p={p} esCoach={esCoach} recargar={cargar} />
     <Dashboard id={id} version={version} />
     {error && <p className="err">{error}</p>}
 
@@ -79,6 +81,7 @@ export default function Alumno({ id, esCoach, onVolver }) {
           return <div key={fecha} className="dia">
             <div className="d">{d}<small>{corta(sumar(semana, i))}</small></div>
             <div>
+              {pausas.filter(x => x.desde <= fecha && x.hasta >= fecha).map(x => <span key={x.id} className="chip pz">En pausa · {x.motivo || 'sin motivo'}</span>)}
               {delDia.map(s => editando?.id === s.id
                 ? <Editor key={s.id} s={s} cerrar={() => setEditando(null)} hacer={hacer} />
                 : <Sesion key={s.id} s={s} r={res[s.id]} esCoach={esCoach} nombre={(p.nombre || '').split(' ')[0]}
@@ -98,42 +101,6 @@ export default function Alumno({ id, esCoach, onVolver }) {
       </div>
     </div>
   </>
-}
-
-function Suscripcion({ p, hacer }) {
-  const [f, setF] = useState({ plan: p.plan || '', objetivo: p.objetivo || '', vence: p.vence || '' })
-  const renovar = () => {
-    const base = f.vence && parse(f.vence) > hoy() ? parse(f.vence) : hoy()
-    const n = new Date(base); n.setMonth(n.getMonth() + 1)
-    setF({ ...f, vence: iso(n) })
-  }
-  return <form className="panel subs" onSubmit={e => { e.preventDefault(); hacer(supabase.from('profiles').update({ plan: f.plan || null, objetivo: f.objetivo || null, vence: f.vence || null }).eq('id', p.id)) }}>
-    <label>Plan<select value={f.plan} onChange={e => setF({ ...f, plan: e.target.value })}><option value="">Sin plan</option>{PLANES.map(x => <option key={x} value={x}>{x} · ${PRECIOS[x]}</option>)}</select></label>
-    <label>Objetivo<select value={f.objetivo} onChange={e => setF({ ...f, objetivo: e.target.value })}><option value="">—</option>{OBJETIVOS.map(x => <option key={x}>{x}</option>)}</select></label>
-    <label>Pagado hasta<input type="date" value={f.vence} onChange={e => setF({ ...f, vence: e.target.value })} /></label>
-    <div className="bar"><button type="button" className="g" onClick={renovar}>+1 mes</button><button>Guardar</button></div>
-    <Clave id={p.id} />
-  </form>
-}
-
-function Clave({ id }) {
-  const [abierto, setAbierto] = useState(false)
-  const [clave, setClave] = useState('')
-  const [msg, setMsg] = useState('')
-  async function cambiar() {
-    setMsg('')
-    if (clave.length < 8) { setMsg('Mínimo 8 caracteres.'); return }
-    const { data, error } = await supabase.functions.invoke('clave', { body: { user_id: id, password: clave } })
-    const err = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : data?.error
-    setMsg(err || 'Contraseña cambiada. Pásasela a tu alumno.')
-    if (!err) setClave('')
-  }
-  if (!abierto) return <button type="button" className="link full" onClick={() => setAbierto(true)}>Asignar nueva contraseña al alumno</button>
-  return <div className="clave full">
-    <label>Nueva contraseña para el alumno<input type="text" value={clave} onChange={e => setClave(e.target.value)} autoComplete="off" /></label>
-    <div className="bar"><button type="button" onClick={cambiar}>Cambiar contraseña</button><button type="button" className="g" onClick={() => { setAbierto(false); setMsg('') }}>Cerrar</button></div>
-    {msg && <p className="msg">{msg}</p>}
-  </div>
 }
 
 function Sesion({ s, r, esCoach, nombre, editar, registrar, hacer }) {

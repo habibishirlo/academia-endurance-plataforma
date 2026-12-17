@@ -23,3 +23,17 @@ export function estado(p) {
 
 export const seg = t => { const [m, s] = String(t).split(':').map(Number); return m * 60 + (s || 0) }
 export const seriesTxt = s => s.series_n ? `${s.series_n} × ${s.series_m} m · rec. ${s.series_rec || '-'} · ritmo ${s.series_ritmo || '-'}/km` : ''
+
+export const MODALIDADES = { online: 'Online', presencial: 'Presencial' }
+export const dias = (a, b) => Math.round((parse(b) - parse(a)) / 864e5) + 1   // inclusivo
+export const sumarDias = (s, n) => iso(sumar(parse(s), n))
+export const masUnMes = s => { const d = parse(s); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1); return iso(d) }
+
+// Clases del periodo pagado actual (presencial): contratadas + arrastre - asistidas
+export function clasesPeriodo(pagos, asist) {
+  const pago = [...pagos].sort((a, b) => b.desde.localeCompare(a.desde))[0]
+  if (!pago || pago.clases == null) return null
+  const total = pago.clases + (pago.arrastre || 0)
+  const usadas = asist.filter(a => a.fecha >= pago.desde && a.fecha <= pago.hasta).length
+  return { pago, total, usadas, quedan: Math.max(0, total - usadas) }
+}

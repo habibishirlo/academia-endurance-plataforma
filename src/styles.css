@@ -128,3 +128,19 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#fafaf7,#1f1f23)}
 .pbs em{font-style:normal;font-size:12px;color:var(--mute)}
 .hist{margin-top:12px}.hist summary{cursor:pointer;font-weight:700}
 .hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hrow .mute{flex:1}
+/* Pagos, pausas y asistencia */
+.pagos{margin-bottom:16px}
+.pagos h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p-mod{background:#eef2ff;color:#3730a3}
+.aviso{background:#fff7e6;border:1px solid #f5c26b;color:#8a5300;border-radius:10px;padding:8px 12px;font-weight:600}
+.clases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}
+.clases>div{background:#f6f6f6;border-radius:12px;padding:10px;text-align:center}
+.clases>div b{display:block;font-size:26px}
+.clases>div span{font-size:13px;color:#666}
+.clases>.ok{background:#e9f8ef}
+.clases .full{grid-column:1/-1}
+.fechas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#e9f8ef;color:#14632f;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.chip button{background:none;border:0;color:inherit;padding:0 2px;cursor:pointer;font-size:15px;line-height:1}
+.chip.pz{background:#fff7e6;color:#8a5300;margin-bottom:6px}
+.k-mod{margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap}
