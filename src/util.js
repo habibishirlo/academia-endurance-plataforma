@@ -1,4 +1,4 @@
-export const PRECIOS = { 'Running': 52, 'Running + Fuerza': 72, 'Completo': 92 }
+export const PRECIOS = { 'Running': 29, 'Running + Fuerza': 39, 'Completo': 49 }
 export const PLANES = Object.keys(PRECIOS)
 export const OBJETIVOS = ['5K', '10K', '21K', '42K']
 export const SENSACIONES = ['Muy bien', 'Bien', 'Normal', 'Cansado', 'Con molestia']
@@ -42,8 +42,8 @@ export function clasesPeriodo(pagos, asist) {
 export const NIVELES = { amateur: 'Amateur', alto: 'Alto rendimiento' }
 export const CATALOGO = {
   online: {
-    amateur: [{ n: 'Running', p: 52, pen: 180 }, { n: 'Running + Fuerza', p: 72, pen: 250 }, { n: 'Completo', p: 92, pen: 320 }],
-    alto: [{ n: 'Alto rendimiento', p: 120, pen: 420 }]
+    amateur: [{ n: 'Running', p: 29, pen: 99 }, { n: 'Running + Fuerza', p: 39, pen: 135 }, { n: 'Completo', p: 49, pen: 169 }],
+    alto: [{ n: 'Alto rendimiento', p: 69, pen: 239 }]
   },
   presencial: {
     amateur: [{ n: '8 clases', p: 160, c: 8 }, { n: '12 clases', p: 220, c: 12 }],
