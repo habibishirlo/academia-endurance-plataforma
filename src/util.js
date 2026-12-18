@@ -1,4 +1,4 @@
-export const PRECIOS = { 'Running': 29, 'Running + Fuerza': 39, 'Completo': 49 }
+export const PRECIOS = { 'Running': 35, 'Running + Fuerza': 45, 'Completo': 55 }
 export const PLANES = Object.keys(PRECIOS)
 export const OBJETIVOS = ['5K', '10K', '21K', '42K']
 export const SENSACIONES = ['Muy bien', 'Bien', 'Normal', 'Cansado', 'Con molestia']
@@ -42,16 +42,16 @@ export function clasesPeriodo(pagos, asist) {
 export const NIVELES = { amateur: 'Amateur', alto: 'Alto rendimiento' }
 export const CATALOGO = {
   online: {
-    amateur: [{ n: 'Running', p: 29, pen: 99 }, { n: 'Running + Fuerza', p: 39, pen: 135 }, { n: 'Completo', p: 49, pen: 169 }],
-    alto: [{ n: 'Alto rendimiento', p: 69, pen: 239 }]
+    amateur: [{ n: 'Running', p: 35, pen: 119, eur: 32 }, { n: 'Running + Fuerza', p: 45, pen: 155, eur: 42 }, { n: 'Completo', p: 55, pen: 189, eur: 51 }],
+    alto: [{ n: 'Alto rendimiento', p: 75, pen: 259, eur: 69 }]
   },
   presencial: {
-    amateur: [{ n: '8 clases', p: 160, c: 8 }, { n: '12 clases', p: 220, c: 12 }],
-    alto: [{ n: '12 clases', p: 300, c: 12 }, { n: '16 clases', p: 380, c: 16 }]
+    amateur: [{ n: '1 pista + 1 técnica', p: 160, c: 8 }, { n: '2 pistas + 1 técnica', p: 220, c: 12 }],
+    alto: [{ n: '1 pista + 1 técnica', p: 220, c: 8 }, { n: '2 pistas + 1 técnica', p: 300, c: 12 }]
   }
 }
 export const DURACIONES = [{ k: 1, n: 'Mensual', d: 0 }, { k: 3, n: 'Trimestral', d: 0.10 }, { k: 6, n: 'Semestral', d: 0.15 }]
 export const moneda = m => m === 'presencial' ? 'PEN' : 'USD'
-export const dinero = (v, mon) => (mon === 'PEN' ? 'S/ ' : '$') + (Math.round(v * 100) / 100).toLocaleString('es-PE')
+export const dinero = (v, mon) => (mon === 'PEN' ? 'S/ ' : mon === 'EUR' ? '€' : '$') + (Math.round(v * 100) / 100).toLocaleString('es-PE')
 export const tarifa = p => (CATALOGO[p.modalidad || 'online']?.[p.nivel || 'amateur'] || []).find(x => x.n === p.plan)
 export const masMeses = (s, k) => { const d = parse(s); d.setMonth(d.getMonth() + k); d.setDate(d.getDate() - 1); return iso(d) }

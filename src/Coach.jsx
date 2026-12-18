@@ -37,7 +37,8 @@ export default function Coach() {
   const c = { all: lista.length, ok: 0, warn: 0, bad: 0, pend: 0 }
   lista.forEach(a => c[a.est.k]++)
   const act = lista.filter(a => ['ok', 'warn'].includes(a.est.k))
-  const usd = act.filter(a => a.mon === 'USD').reduce((s, a) => s + a.monto, 0), pen = act.filter(a => a.mon === 'PEN').reduce((s, a) => s + a.monto, 0)
+  const suma = m => act.filter(a => a.mon === m).reduce((s, a) => s + a.monto, 0)
+  const usd = suma('USD'), pen = suma('PEN'), eur = suma('EUR')
   const filas = lista
     .filter(a => (filtro === 'all' || a.est.k === filtro) && (a.nombre + ' ' + a.email).toLowerCase().includes(q.toLowerCase()))
     .sort((x, y) => (x.est.dias ?? -999) - (y.est.dias ?? -999))
@@ -49,7 +50,7 @@ export default function Coach() {
       <span className="sep" />
       {[['todos', 'Todos los niveles'], ['amateur', 'Amateur'], ['alto', 'Alto rendimiento']].map(([k, t]) =>
       <button key={k} className={niv === k ? 'sm' : 'g sm'} onClick={() => setNiv(k)}>{t}</button>)}</div>
-    <p className="sample">Ingreso mensual activo: <b>{dinero(usd, 'USD')}</b> online · <b>{dinero(pen, 'PEN')}</b> presencial</p>
+    <p className="sample">Ingreso mensual activo: <b>{dinero(usd, 'USD')}</b> · <b>{dinero(pen, 'PEN')}</b>{eur ? <> · <b>{dinero(eur, 'EUR')}</b></> : null}</p>
     <div className="kpis">
       {FILTROS.map(([k, t]) => <button key={k} className={`kpi k-${k} ${filtro === k ? 'on' : ''}`} onClick={() => setFiltro(k)}><b>{c[k]}</b><span>{t}</span></button>)}
     </div>
@@ -60,7 +61,7 @@ export default function Coach() {
           {filas.map(a => <tr key={a.id} tabIndex={0} onClick={() => setAbierto(a.id)} onKeyDown={e => e.key === 'Enter' && setAbierto(a.id)}>
             <td data-l="Alumno"><b>{a.nombre || a.email}</b><br /><small className="mute">{a.pais} · {a.email}</small></td>
             <td data-l="Modalidad">{MODALIDADES[a.modalidad]}<br /><small className="mute">{NIVELES[a.nivel || 'amateur']}</small></td>
-            <td data-l="Plan / clases">{a.modalidad === 'presencial' ? (a.per ? `Le quedan ${a.per.quedan} de ${a.per.total}` : `${a.clases_mes} clases/mes`) : (a.plan ? `${a.plan} · ${tarifa(a) ? dinero(a.mon === 'PEN' && tarifa(a).pen ? tarifa(a).pen : tarifa(a).p, a.mon) : ''}` : '—')}{a.modalidad === 'presencial' && a.plan ? <><br /><small className="mute">{a.plan}</small></> : null}</td>
+            <td data-l="Plan / clases">{a.modalidad === 'presencial' ? (a.per ? `Le quedan ${a.per.quedan} de ${a.per.total}` : `${a.clases_mes} clases/mes`) : (a.plan ? `${a.plan} · ${tarifa(a) ? dinero(a.mon === 'PEN' && tarifa(a).pen ? tarifa(a).pen : a.mon === 'EUR' && tarifa(a).eur ? tarifa(a).eur : tarifa(a).p, a.mon) : ''}` : '—')}{a.modalidad === 'presencial' && a.plan ? <><br /><small className="mute">{a.plan}</small></> : null}</td>
             <td data-l="Objetivo">{a.objetivo || '—'}</td>
             <td data-l="Vence">{a.vence ? corta(parse(a.vence)) : '—'}</td>
             <td data-l="Estado"><span className={`pill p-${a.est.k}`}>{a.est.txt}{a.est.k === 'warn' ? ` · ${a.est.dias} d` : ''}</span></td>

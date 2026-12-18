@@ -226,7 +226,7 @@ grant all on public.pagos, public.pausas, public.asistencias to service_role;
 -- 6. Niveles (amateur / alto rendimiento) y paquetes
 alter table public.profiles drop constraint if exists profiles_plan_check;
 alter table public.profiles add column if not exists nivel text not null default 'amateur' check (nivel in ('amateur','alto'));
-alter table public.pagos add column if not exists moneda text not null default 'USD' check (moneda in ('USD','PEN'));
+alter table public.pagos add column if not exists moneda text not null default 'USD' check (moneda in ('USD','PEN','EUR'));
 alter table public.pagos add column if not exists paquete text not null default '';
 -- (proteger_campos también bloquea nivel para el alumno: new.nivel := old.nivel)
 

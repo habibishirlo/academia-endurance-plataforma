@@ -88,7 +88,7 @@ function NuevoPago({ p, per, correr }) {
   const presencial = p.modalidad === 'presencial'
   const t = tarifa(p)
   const inicio = () => { const h = iso(hoy()); return p.vence && p.vence >= h ? sumarDias(p.vence, 1) : h }
-  const precio = m => t ? (m === 'PEN' && !presencial ? t.pen : t.p) : 0
+  const precio = m => t ? (presencial ? t.p : m === 'PEN' ? t.pen : m === 'EUR' ? t.eur : t.p) : 0
   const calc = (desde, k, m) => { const d = DURACIONES.find(x => x.k === Number(k)) || DURACIONES[0]; return { hasta: masMeses(desde, d.k), monto: t ? Math.round(precio(m) * d.k * (1 - d.d) * 100) / 100 : '' } }
   const base = () => { const desde = inicio(), m = moneda(p.modalidad); return { desde, dur: 1, mon: m, ...calc(desde, 1, m), clases: p.clases_mes, arrastre: per?.quedan || 0, nota: '' } }
   const [abierto, setAbierto] = useState(false)
@@ -113,11 +113,11 @@ function NuevoPago({ p, per, correr }) {
     if (ok) setAbierto(false)
   }
   return <form className="up mt" onSubmit={guardar}>
-    {!presencial && <label>Moneda<select value={f.mon} onChange={set('mon')}><option value="USD">Dólares (internacional)</option><option value="PEN">Soles (Perú)</option></select></label>}
+    {!presencial && <label>Moneda<select value={f.mon} onChange={set('mon')}><option value="USD">Dólares (internacional)</option><option value="PEN">Soles (Perú)</option><option value="EUR">Euros (España)</option></select></label>}
     {!presencial && <label>Duración<select value={f.dur} onChange={set('dur')}>{DURACIONES.map(x => <option key={x.k} value={x.k}>{x.n}{x.d ? ` (−${x.d * 100}%)` : ''}{t ? ' · ' + dinero(precio(mon) * x.k * (1 - x.d), mon) : ''}</option>)}</select></label>}
     <label>Desde<input type="date" value={f.desde} onChange={set('desde')} required /></label>
     <label>Hasta<input type="date" value={f.hasta} onChange={set('hasta')} required /></label>
-    <label>Monto ({mon === 'PEN' ? 'S/' : '$'})<input type="number" min="0" step="0.01" value={f.monto} onChange={set('monto')} /></label>
+    <label>Monto ({mon === 'PEN' ? 'S/' : mon === 'EUR' ? '€' : '$'})<input type="number" min="0" step="0.01" value={f.monto} onChange={set('monto')} /></label>
     {presencial ? <label>Clases del mes<input type="number" min="0" value={f.clases} onChange={set('clases')} /></label> : <span />}
     {presencial && <label className="full">Clases pendientes que pasan del mes anterior<input type="number" min="0" value={f.arrastre} onChange={set('arrastre')} /></label>}
     <label className="full">Nota<input value={f.nota} onChange={set('nota')} placeholder="Ej.: Yape, transferencia" /></label>
