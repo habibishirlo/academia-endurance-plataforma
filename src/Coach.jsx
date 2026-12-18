@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
-import { MODALIDADES, NIVELES, estado, corta, parse, clasesPeriodo, tarifa, moneda, dinero } from './util.js'
+import { MODALIDADES, estado, corta, parse, clasesPeriodo, tarifa, moneda, dinero } from './util.js'
 import Alumno from './Alumno.jsx'
 
 const FILTROS = [
@@ -12,7 +12,6 @@ export default function Coach() {
   const [filtro, setFiltro] = useState('all')
   const [q, setQ] = useState('')
   const [mod, setMod] = useState('todos')
-  const [niv, setNiv] = useState('todos')
   const [abierto, setAbierto] = useState(null)
 
   async function cargar() {
@@ -33,7 +32,7 @@ export default function Coach() {
   if (abierto) return <Alumno id={abierto} esCoach onVolver={() => { setAbierto(null); cargar() }} />
   if (!alumnos) return <p>Cargando alumnos…</p>
 
-  const lista = alumnos.filter(a => (mod === 'todos' || a.modalidad === mod) && (niv === 'todos' || (a.nivel || 'amateur') === niv))
+  const lista = alumnos.filter(a => (mod === 'todos' || a.modalidad === mod))
   const c = { all: lista.length, ok: 0, warn: 0, bad: 0, pend: 0 }
   lista.forEach(a => c[a.est.k]++)
   const act = lista.filter(a => ['ok', 'warn'].includes(a.est.k))
@@ -46,10 +45,7 @@ export default function Coach() {
   return <>
     <h1 className="h1">Panel del coach</h1>
     <div className="k-mod">{[['todos', 'Todos'], ['online', 'Online'], ['presencial', 'Presencial']].map(([k, t]) =>
-      <button key={k} className={mod === k ? 'sm' : 'g sm'} onClick={() => setMod(k)}>{t} ({k === 'todos' ? alumnos.length : alumnos.filter(a => a.modalidad === k).length})</button>)}
-      <span className="sep" />
-      {[['todos', 'Todos los niveles'], ['amateur', 'Amateur'], ['alto', 'Alto rendimiento']].map(([k, t]) =>
-      <button key={k} className={niv === k ? 'sm' : 'g sm'} onClick={() => setNiv(k)}>{t}</button>)}</div>
+      <button key={k} className={mod === k ? 'sm' : 'g sm'} onClick={() => setMod(k)}>{t} ({k === 'todos' ? alumnos.length : alumnos.filter(a => a.modalidad === k).length})</button>)}</div>
     <p className="sample">Ingreso mensual activo: <b>{dinero(usd, 'USD')}</b> · <b>{dinero(pen, 'PEN')}</b>{eur ? <> · <b>{dinero(eur, 'EUR')}</b></> : null}</p>
     <div className="kpis">
       {FILTROS.map(([k, t]) => <button key={k} className={`kpi k-${k} ${filtro === k ? 'on' : ''}`} onClick={() => setFiltro(k)}><b>{c[k]}</b><span>{t}</span></button>)}
@@ -60,7 +56,7 @@ export default function Coach() {
         <tbody>
           {filas.map(a => <tr key={a.id} tabIndex={0} onClick={() => setAbierto(a.id)} onKeyDown={e => e.key === 'Enter' && setAbierto(a.id)}>
             <td data-l="Alumno"><b>{a.nombre || a.email}</b><br /><small className="mute">{a.pais} · {a.email}</small></td>
-            <td data-l="Modalidad">{MODALIDADES[a.modalidad]}<br /><small className="mute">{NIVELES[a.nivel || 'amateur']}</small></td>
+            <td data-l="Modalidad">{MODALIDADES[a.modalidad]}</td>
             <td data-l="Plan / clases">{a.modalidad === 'presencial' ? (a.per ? `Le quedan ${a.per.quedan} de ${a.per.total}` : `${a.clases_mes} clases/mes`) : (a.plan ? `${a.plan} · ${tarifa(a) ? dinero(a.mon === 'PEN' && tarifa(a).pen ? tarifa(a).pen : a.mon === 'EUR' && tarifa(a).eur ? tarifa(a).eur : tarifa(a).p, a.mon) : ''}` : '—')}{a.modalidad === 'presencial' && a.plan ? <><br /><small className="mute">{a.plan}</small></> : null}</td>
             <td data-l="Objetivo">{a.objetivo || '—'}</td>
             <td data-l="Vence">{a.vence ? corta(parse(a.vence)) : '—'}</td>

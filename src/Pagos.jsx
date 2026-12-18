@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
-import { OBJETIVOS, MODALIDADES, NIVELES, CATALOGO, DURACIONES, moneda, dinero, tarifa, masMeses, iso, hoy, parse, corta, dias, sumarDias, masUnMes, clasesPeriodo } from './util.js'
+import { OBJETIVOS, MODALIDADES, CATALOGO, DURACIONES, moneda, dinero, tarifa, masMeses, iso, hoy, parse, corta, dias, sumarDias, masUnMes, clasesPeriodo } from './util.js'
 
 // Pagos, pausas y asistencia de un alumno
 export default function Pagos({ p, esCoach, recargar }) {
@@ -34,7 +34,7 @@ export default function Pagos({ p, esCoach, recargar }) {
     {esCoach && <Ficha p={p} correr={correr} />}
     <div className="g2 pagos">
       <div className="panel">
-        <h2>{presencial ? 'Clases presenciales' : 'Suscripción online'} <span className="pill p-mod">{MODALIDADES[p.modalidad]} · {NIVELES[p.nivel || 'amateur']}</span></h2>
+        <h2>{presencial ? 'Clases presenciales' : 'Suscripción online'} <span className="pill p-mod">{MODALIDADES[p.modalidad]}</span></h2>
         {pausaHoy && <p className="aviso">En pausa hasta el {corta(parse(pausaHoy.hasta))}{pausaHoy.motivo ? ' · ' + pausaHoy.motivo : ''}</p>}
         {presencial && (per
           ? <div className="clases">
@@ -62,18 +62,17 @@ export default function Pagos({ p, esCoach, recargar }) {
 
 function Ficha({ p, correr }) {
   const [f, setF] = useState({ modalidad: p.modalidad, nivel: p.nivel || 'amateur', plan: p.plan || '', objetivo: p.objetivo || '', clases_mes: p.clases_mes, vence: p.vence || '' })
-  const opciones = CATALOGO[f.modalidad][f.nivel]
+  const opciones = CATALOGO[f.modalidad].amateur
   const set = k => e => {
     const v = e.target.value, n = { ...f, [k]: v }
-    if (k === 'modalidad' || k === 'nivel') { const op = CATALOGO[n.modalidad][n.nivel]; if (!op.some(x => x.n === n.plan)) n.plan = op[0].n }
-    const t = CATALOGO[n.modalidad][n.nivel].find(x => x.n === n.plan)
+    if (k === 'modalidad') { const op = CATALOGO[n.modalidad].amateur; if (!op.some(x => x.n === n.plan)) n.plan = op[0].n }
+    const t = CATALOGO[n.modalidad].amateur.find(x => x.n === n.plan)
     if (t?.c) n.clases_mes = t.c
     setF(n)
   }
   const mon = moneda(f.modalidad)
-  return <form className="panel subs" onSubmit={e => { e.preventDefault(); correr(supabase.from('profiles').update({ modalidad: f.modalidad, nivel: f.nivel, plan: f.plan || null, objetivo: f.objetivo || null, clases_mes: Number(f.clases_mes) || 12, vence: f.vence || null }).eq('id', p.id)) }}>
+  return <form className="panel subs" onSubmit={e => { e.preventDefault(); correr(supabase.from('profiles').update({ modalidad: f.modalidad, nivel: 'amateur', plan: f.plan || null, objetivo: f.objetivo || null, clases_mes: Number(f.clases_mes) || 12, vence: f.vence || null }).eq('id', p.id)) }}>
     <label>Modalidad<select value={f.modalidad} onChange={set('modalidad')}>{Object.entries(MODALIDADES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-    <label>Nivel<select value={f.nivel} onChange={set('nivel')}>{Object.entries(NIVELES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
     <label>{f.modalidad === 'presencial' ? 'Paquete' : 'Plan'}<select value={f.plan} onChange={set('plan')}><option value="">Sin plan</option>
       {opciones.map(x => <option key={x.n} value={x.n}>{x.n} · {dinero(x.p, mon)}{x.pen ? ' / ' + dinero(x.pen, 'PEN') : ''} al mes</option>)}</select></label>
     <label>Objetivo<select value={f.objetivo} onChange={set('objetivo')}><option value="">—</option>{OBJETIVOS.map(x => <option key={x}>{x}</option>)}</select></label>

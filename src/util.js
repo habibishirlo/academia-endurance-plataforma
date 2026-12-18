@@ -39,19 +39,17 @@ export function clasesPeriodo(pagos, asist) {
 }
 
 // Catálogo de tarifas: online en dólares (o soles si paga desde Perú), presencial en soles (paquetes de clases)
-export const NIVELES = { amateur: 'Amateur', alto: 'Alto rendimiento' }
+export const NIVELES = { amateur: 'Amateur' }
 export const CATALOGO = {
   online: {
-    amateur: [{ n: 'Running', p: 35, pen: 119, eur: 32 }, { n: 'Running + Fuerza', p: 45, pen: 155, eur: 42 }, { n: 'Completo', p: 55, pen: 189, eur: 51 }],
-    alto: [{ n: 'Alto rendimiento', p: 75, pen: 259, eur: 69 }]
+    amateur: [{ n: 'Running', p: 35, pen: 119, eur: 32 }, { n: 'Running + Fuerza', p: 45, pen: 155, eur: 42 }, { n: 'Completo', p: 55, pen: 189, eur: 51 }]
   },
   presencial: {
-    amateur: [{ n: '1 pista + 1 técnica', p: 160, c: 8 }, { n: '2 pistas + 1 técnica', p: 220, c: 12 }],
-    alto: [{ n: '1 pista + 1 técnica', p: 220, c: 8 }, { n: '2 pistas + 1 técnica', p: 300, c: 12 }]
+    amateur: [{ n: '1 pista + 1 técnica', p: 160, c: 8 }, { n: '2 pistas + 1 técnica', p: 220, c: 12 }]
   }
 }
 export const DURACIONES = [{ k: 1, n: 'Mensual', d: 0 }, { k: 3, n: 'Trimestral', d: 0.10 }, { k: 6, n: 'Semestral', d: 0.15 }]
 export const moneda = m => m === 'presencial' ? 'PEN' : 'USD'
 export const dinero = (v, mon) => (mon === 'PEN' ? 'S/ ' : mon === 'EUR' ? '€' : '$') + (Math.round(v * 100) / 100).toLocaleString('es-PE')
-export const tarifa = p => (CATALOGO[p.modalidad || 'online']?.[p.nivel || 'amateur'] || []).find(x => x.n === p.plan)
+export const tarifa = p => (CATALOGO[p.modalidad || 'online']?.amateur || []).find(x => x.n === p.plan)
 export const masMeses = (s, k) => { const d = parse(s); d.setMonth(d.getMonth() + k); d.setDate(d.getDate() - 1); return iso(d) }
