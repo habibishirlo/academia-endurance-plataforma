@@ -173,3 +173,4 @@ tbody tr{cursor:pointer}tbody tr:hover{background:light-dark(#fafaf7,#1f1f23)}
 .ef{display:inline-block;background:rgba(255,74,20,.15);color:#ff8a5c;border-radius:99px;padding:2px 9px;font-weight:700;font-size:13px}
 @media(max-width:600px){.dash{padding:16px}.dash .stack tr{border-color:var(--d-line)}.dash .stack td::before{color:var(--d-mute)}}
 @media(max-width:600px){.tile b{font-size:26px}.tile b small.km{display:block;margin-top:4px;font-size:13px}.dk4{gap:8px}.tile{padding:12px}}
+.k-mod .sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}

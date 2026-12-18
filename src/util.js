@@ -37,3 +37,21 @@ export function clasesPeriodo(pagos, asist) {
   const usadas = asist.filter(a => a.fecha >= pago.desde && a.fecha <= pago.hasta).length
   return { pago, total, usadas, quedan: Math.max(0, total - usadas) }
 }
+
+// Catálogo de tarifas: online en dólares (tarifa plana mensual), presencial en soles (paquetes de clases)
+export const NIVELES = { amateur: 'Amateur', alto: 'Alto rendimiento' }
+export const CATALOGO = {
+  online: {
+    amateur: [{ n: 'Running', p: 52 }, { n: 'Running + Fuerza', p: 72 }, { n: 'Completo', p: 92 }],
+    alto: [{ n: 'Alto rendimiento', p: 120 }]
+  },
+  presencial: {
+    amateur: [{ n: '8 clases', p: 160, c: 8 }, { n: '12 clases', p: 220, c: 12 }],
+    alto: [{ n: '12 clases', p: 300, c: 12 }, { n: '16 clases', p: 380, c: 16 }]
+  }
+}
+export const DURACIONES = [{ k: 1, n: 'Mensual', d: 0 }, { k: 3, n: 'Trimestral', d: 0.10 }, { k: 6, n: 'Semestral', d: 0.15 }]
+export const moneda = m => m === 'presencial' ? 'PEN' : 'USD'
+export const dinero = (v, mon) => (mon === 'PEN' ? 'S/ ' : '$') + (Math.round(v * 100) / 100).toLocaleString('es-PE')
+export const tarifa = p => (CATALOGO[p.modalidad || 'online']?.[p.nivel || 'amateur'] || []).find(x => x.n === p.plan)
+export const masMeses = (s, k) => { const d = parse(s); d.setMonth(d.getMonth() + k); d.setDate(d.getDate() - 1); return iso(d) }

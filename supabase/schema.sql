@@ -196,7 +196,7 @@ begin
   if tg_table_name = 'profiles' then
     new.rol := old.rol; new.plan := old.plan; new.objetivo := old.objetivo;
     new.vence := old.vence; new.email := old.email;
-    new.modalidad := old.modalidad; new.clases_mes := old.clases_mes;
+    new.modalidad := old.modalidad; new.clases_mes := old.clases_mes; new.nivel := old.nivel;
   elsif tg_table_name = 'resultados' then
     if tg_op = 'INSERT' then new.respuesta_coach := '';
     else new.respuesta_coach := old.respuesta_coach; end if;
@@ -222,6 +222,13 @@ drop policy if exists "coach asistencias" on public.asistencias;
 create policy "coach asistencias" on public.asistencias for all using (public.es_coach()) with check (public.es_coach());
 grant select, insert, update, delete on public.pagos, public.pausas, public.asistencias to authenticated;
 grant all on public.pagos, public.pausas, public.asistencias to service_role;
+
+-- 6. Niveles (amateur / alto rendimiento) y paquetes
+alter table public.profiles drop constraint if exists profiles_plan_check;
+alter table public.profiles add column if not exists nivel text not null default 'amateur' check (nivel in ('amateur','alto'));
+alter table public.pagos add column if not exists moneda text not null default 'USD' check (moneda in ('USD','PEN'));
+alter table public.pagos add column if not exists paquete text not null default '';
+-- (proteger_campos también bloquea nivel para el alumno: new.nivel := old.nivel)
 
 -- 4. Hazte coach: después de registrarte en la plataforma con tu correo,
 --    cambia el correo de abajo por el tuyo y ejecuta solo esta línea.

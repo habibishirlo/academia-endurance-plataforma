@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
-import { PLANES, OBJETIVOS, PRECIOS, MODALIDADES, iso, hoy, parse, corta, dias, sumarDias, masUnMes, clasesPeriodo } from './util.js'
+import { OBJETIVOS, MODALIDADES, NIVELES, CATALOGO, DURACIONES, moneda, dinero, tarifa, masMeses, iso, hoy, parse, corta, dias, sumarDias, masUnMes, clasesPeriodo } from './util.js'
 
 // Pagos, pausas y asistencia de un alumno
 export default function Pagos({ p, esCoach, recargar }) {
@@ -34,7 +34,7 @@ export default function Pagos({ p, esCoach, recargar }) {
     {esCoach && <Ficha p={p} correr={correr} />}
     <div className="g2 pagos">
       <div className="panel">
-        <h2>{presencial ? 'Clases presenciales' : 'Suscripción online'} <span className="pill p-mod">{MODALIDADES[p.modalidad]}</span></h2>
+        <h2>{presencial ? 'Clases presenciales' : 'Suscripción online'} <span className="pill p-mod">{MODALIDADES[p.modalidad]} · {NIVELES[p.nivel || 'amateur']}</span></h2>
         {pausaHoy && <p className="aviso">En pausa hasta el {corta(parse(pausaHoy.hasta))}{pausaHoy.motivo ? ' · ' + pausaHoy.motivo : ''}</p>}
         {presencial && (per
           ? <div className="clases">
@@ -48,7 +48,7 @@ export default function Pagos({ p, esCoach, recargar }) {
         {esCoach && <NuevoPago p={p} per={per} correr={correr} />}
         {pagos.length > 0 && <details className="hist"><summary>Historial de pagos ({pagos.length})</summary>
           {pagos.map(x => <div key={x.id} className="hrow">
-            <span><b>{corta(parse(x.desde))} – {corta(parse(x.hasta))}</b>{x.monto != null ? ` · $${Number(x.monto)}` : ''}</span>
+            <span><b>{corta(parse(x.desde))} – {corta(parse(x.hasta))}</b>{x.monto != null ? ' · ' + dinero(Number(x.monto), x.moneda) : ''}{x.paquete ? ' · ' + x.paquete : ''}</span>
             <span className="mute">{x.clases != null ? `${x.clases} clases${x.arrastre ? ' + ' + x.arrastre + ' pendientes' : ''}` : ''}{x.nota ? ' · ' + x.nota : ''}</span>
             {esCoach && <button type="button" className="g sm danger" onClick={() => correr(supabase.from('pagos').delete().eq('id', x.id))}>Borrar</button>}
           </div>)}
@@ -61,14 +61,23 @@ export default function Pagos({ p, esCoach, recargar }) {
 }
 
 function Ficha({ p, correr }) {
-  const [f, setF] = useState({ modalidad: p.modalidad, plan: p.plan || '', objetivo: p.objetivo || '', clases_mes: p.clases_mes, vence: p.vence || '' })
-  const set = k => e => setF({ ...f, [k]: e.target.value })
-  return <form className="panel subs" onSubmit={e => { e.preventDefault(); correr(supabase.from('profiles').update({ modalidad: f.modalidad, plan: f.plan || null, objetivo: f.objetivo || null, clases_mes: Number(f.clases_mes) || 12, vence: f.vence || null }).eq('id', p.id)) }}>
+  const [f, setF] = useState({ modalidad: p.modalidad, nivel: p.nivel || 'amateur', plan: p.plan || '', objetivo: p.objetivo || '', clases_mes: p.clases_mes, vence: p.vence || '' })
+  const opciones = CATALOGO[f.modalidad][f.nivel]
+  const set = k => e => {
+    const v = e.target.value, n = { ...f, [k]: v }
+    if (k === 'modalidad' || k === 'nivel') { const op = CATALOGO[n.modalidad][n.nivel]; if (!op.some(x => x.n === n.plan)) n.plan = op[0].n }
+    const t = CATALOGO[n.modalidad][n.nivel].find(x => x.n === n.plan)
+    if (t?.c) n.clases_mes = t.c
+    setF(n)
+  }
+  const mon = moneda(f.modalidad)
+  return <form className="panel subs" onSubmit={e => { e.preventDefault(); correr(supabase.from('profiles').update({ modalidad: f.modalidad, nivel: f.nivel, plan: f.plan || null, objetivo: f.objetivo || null, clases_mes: Number(f.clases_mes) || 12, vence: f.vence || null }).eq('id', p.id)) }}>
     <label>Modalidad<select value={f.modalidad} onChange={set('modalidad')}>{Object.entries(MODALIDADES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-    {f.modalidad === 'presencial'
-      ? <label>Clases por mes<input type="number" min="1" value={f.clases_mes} onChange={set('clases_mes')} /></label>
-      : <label>Plan<select value={f.plan} onChange={set('plan')}><option value="">Sin plan</option>{PLANES.map(x => <option key={x} value={x}>{x} · ${PRECIOS[x]}</option>)}</select></label>}
+    <label>Nivel<select value={f.nivel} onChange={set('nivel')}>{Object.entries(NIVELES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+    <label>{f.modalidad === 'presencial' ? 'Paquete' : 'Plan'}<select value={f.plan} onChange={set('plan')}><option value="">Sin plan</option>
+      {opciones.map(x => <option key={x.n} value={x.n}>{x.n} · {dinero(x.p, mon)}/mes</option>)}</select></label>
     <label>Objetivo<select value={f.objetivo} onChange={set('objetivo')}><option value="">—</option>{OBJETIVOS.map(x => <option key={x}>{x}</option>)}</select></label>
+    {f.modalidad === 'presencial' && <label>Clases por mes<input type="number" min="1" value={f.clases_mes} onChange={set('clases_mes')} /></label>}
     <label>Pagado hasta<input type="date" value={f.vence} onChange={set('vence')} /></label>
     <div className="bar"><button>Guardar</button></div>
     <Clave id={p.id} />
@@ -77,26 +86,39 @@ function Ficha({ p, correr }) {
 
 function NuevoPago({ p, per, correr }) {
   const presencial = p.modalidad === 'presencial'
+  const mon = moneda(p.modalidad)
+  const t = tarifa(p)
   const inicio = () => { const h = iso(hoy()); return p.vence && p.vence >= h ? sumarDias(p.vence, 1) : h }
-  const base = () => { const desde = inicio(); return { desde, hasta: masUnMes(desde), monto: presencial ? '' : (PRECIOS[p.plan] ?? ''), clases: p.clases_mes, arrastre: per?.quedan || 0, nota: '' } }
+  const calc = (desde, k) => { const d = DURACIONES.find(x => x.k === Number(k)) || DURACIONES[0]; return { hasta: masMeses(desde, d.k), monto: t ? Math.round(t.p * d.k * (1 - d.d) * 100) / 100 : '' } }
+  const base = () => { const desde = inicio(); return { desde, dur: 1, ...calc(desde, 1), clases: p.clases_mes, arrastre: per?.quedan || 0, nota: '' } }
   const [abierto, setAbierto] = useState(false)
   const [f, setF] = useState(base)
-  const set = k => e => setF(k === 'desde' ? { ...f, desde: e.target.value, hasta: e.target.value ? masUnMes(e.target.value) : f.hasta } : { ...f, [k]: e.target.value })
+  const set = k => e => {
+    const v = e.target.value
+    if (k === 'desde' && v) setF({ ...f, desde: v, hasta: masMeses(v, Number(f.dur)) })
+    else if (k === 'dur') setF({ ...f, dur: Number(v), ...calc(f.desde, v) })
+    else setF({ ...f, [k]: v })
+  }
   if (!abierto) return <button className="mt" onClick={() => { setF(base()); setAbierto(true) }}>Registrar pago</button>
+  const dur = DURACIONES.find(x => x.k === Number(f.dur))
   async function guardar(e) {
     e.preventDefault()
     const ok = await correr(
-      supabase.from('pagos').insert({ alumno_id: p.id, desde: f.desde, hasta: f.hasta, monto: f.monto === '' ? null : Number(f.monto), clases: presencial ? Number(f.clases) || 0 : null, arrastre: presencial ? Number(f.arrastre) || 0 : 0, nota: f.nota.trim() }),
+      supabase.from('pagos').insert({ alumno_id: p.id, desde: f.desde, hasta: f.hasta, monto: f.monto === '' ? null : Number(f.monto), moneda: mon,
+        paquete: [p.plan, dur?.n].filter(Boolean).join(' · '),
+        clases: presencial ? Number(f.clases) || 0 : null, arrastre: presencial ? Number(f.arrastre) || 0 : 0, nota: f.nota.trim() }),
       supabase.from('profiles').update({ vence: f.hasta }).eq('id', p.id))
     if (ok) setAbierto(false)
   }
   return <form className="up mt" onSubmit={guardar}>
+    {!presencial && <label className="full">Duración<select value={f.dur} onChange={set('dur')}>{DURACIONES.map(x => <option key={x.k} value={x.k}>{x.n}{x.d ? ` (−${x.d * 100}%)` : ''}{t ? ' · ' + dinero(t.p * x.k * (1 - x.d), mon) : ''}</option>)}</select></label>}
     <label>Desde<input type="date" value={f.desde} onChange={set('desde')} required /></label>
     <label>Hasta<input type="date" value={f.hasta} onChange={set('hasta')} required /></label>
-    <label>Monto ($)<input type="number" min="0" step="0.01" value={f.monto} onChange={set('monto')} /></label>
+    <label>Monto ({mon === 'PEN' ? 'S/' : '$'})<input type="number" min="0" step="0.01" value={f.monto} onChange={set('monto')} /></label>
     {presencial ? <label>Clases del mes<input type="number" min="0" value={f.clases} onChange={set('clases')} /></label> : <span />}
     {presencial && <label className="full">Clases pendientes que pasan del mes anterior<input type="number" min="0" value={f.arrastre} onChange={set('arrastre')} /></label>}
     <label className="full">Nota<input value={f.nota} onChange={set('nota')} placeholder="Ej.: Yape, transferencia" /></label>
+    {!t && <p className="mute full">Elige el plan o paquete del alumno arriba para calcular el monto automáticamente.</p>}
     <div className="bar full"><button>Guardar pago</button><button type="button" className="g" onClick={() => setAbierto(false)}>Cancelar</button></div>
   </form>
 }
