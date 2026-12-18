@@ -98,6 +98,9 @@ footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
 .grid.one{grid-template-columns:minmax(0,1fr);max-width:420px}
 .grid.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:800px}
 @media(max-width:700px){.grid.two{grid-template-columns:1fr}}
+.cur{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#a6a6ad}
+.cur button{border:1px solid #3a3a41;background:none;color:#f2f2f0;font:600 14px Poppins,sans-serif;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.cur button[aria-pressed=true]{background:#f2f2f0;color:#111114;border-color:#f2f2f0}
 </style>
 </head>
 <body>
@@ -155,17 +158,18 @@ footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
 <div class="tabs" role="tablist" aria-label="Modalidad">
 <button role="tab" aria-selected="true" data-tab="online">Online</button><button role="tab" aria-selected="false" data-tab="presencial">Presencial en Lima</button></div>
 <div class="tp" data-panel="online">
-<p class="lead mt2">Tarifa plana mensual en dólares, desde cualquier país. Paga 3 meses y ahorra 10%, o 6 meses y ahorra 15%.</p>
+<p class="lead mt2">Tarifa plana mensual, desde cualquier país de Latinoamérica y España. Paga 3 meses y ahorra 10%, o 6 meses y ahorra 15%.</p>
+<div class="cur" role="group" aria-label="Moneda"><span>Ver precios en</span><button type="button" data-cur="usd" aria-pressed="true">Dólares (USD)</button><button type="button" data-cur="pen" aria-pressed="false">Soles (Perú)</button></div>
 <h3 class="lv">Amateur</h3><p class="lvp">Para quienes empiezan o quieren mejorar sus marcas en 5K, 10K, 21K o 42K.</p>
-<div class="grid"><div class="pl"><div class="tag"></div><h3>Running</h3><div class="big"><strong>$52</strong><span>/ MES</span></div>
+<div class="grid"><div class="pl"><div class="tag"></div><h3>Running</h3><div class="big"><strong data-usd="$52" data-pen="S/ 180">$52</strong><span>/ MES</span></div>
 <ul><li>Plan de running personalizado</li><li>Ajuste semanal según tus resultados</li><li>Calentamiento dinámico y soltura en cada sesión</li><li>Acompañamiento del coach: mensajes, llamadas y sesiones virtuales</li></ul>
-<a class="pill" href="#contacto" data-pago="online-running">COMPRAR</a></div><div class="pl top"><div class="tag">El más elegido</div><h3>Running + Fuerza</h3><div class="big"><strong>$72</strong><span>/ MES</span></div>
+<a class="pill" href="#contacto" data-pago="online-running">COMPRAR</a></div><div class="pl top"><div class="tag">El más elegido</div><h3>Running + Fuerza</h3><div class="big"><strong data-usd="$72" data-pen="S/ 250">$72</strong><span>/ MES</span></div>
 <ul><li>Todo lo del plan Running</li><li>Fuerza para corredores, 2 a 3 días por semana</li><li>Acompañamiento del coach: mensajes, llamadas y sesiones virtuales</li></ul>
-<a class="pill" href="#contacto" data-pago="online-fuerza">COMPRAR</a></div><div class="pl"><div class="tag"></div><h3>Completo</h3><div class="big"><strong>$92</strong><span>/ MES</span></div>
+<a class="pill" href="#contacto" data-pago="online-fuerza">COMPRAR</a></div><div class="pl"><div class="tag"></div><h3>Completo</h3><div class="big"><strong data-usd="$92" data-pen="S/ 320">$92</strong><span>/ MES</span></div>
 <ul><li>Todo lo del plan Running + Fuerza</li><li>Rutinas de estiramiento</li><li>Movilidad antes y después de correr</li><li>Acompañamiento del coach: mensajes, llamadas y sesiones virtuales</li></ul>
 <a class="pill" href="#contacto" data-pago="online-completo">COMPRAR</a></div></div>
 <h3 class="lv">Alto rendimiento</h3><p class="lvp">Para corredores con experiencia que buscan podio, clasificar o bajar marcas exigentes.</p>
-<div class="grid one"><div class="pl top"><div class="tag">Para competir</div><h3>Alto rendimiento</h3><div class="big"><strong>$120</strong><span>/ MES</span></div>
+<div class="grid one"><div class="pl top"><div class="tag">Para competir</div><h3>Alto rendimiento</h3><div class="big"><strong data-usd="$120" data-pen="S/ 420">$120</strong><span>/ MES</span></div>
 <ul><li>Plan Completo: running, fuerza, estiramiento y movilidad</li><li>Análisis detallado de cada sesión y de tus series</li><li>Estrategia de carrera y ritmos por kilómetro</li><li>Videollamada con tu coach cada 15 días</li><li>Respuesta prioritaria</li></ul>
 <a class="pill" href="#contacto" data-pago="online-alto">COMPRAR</a></div></div>
 </div>
@@ -201,7 +205,7 @@ footer small{display:block;margin-top:34px;color:#77777e;grid-column:1/-1}
 <h2 class="t" style="margin-bottom:16px">Preguntas frecuentes</h2>
 <details><summary>¿Necesito tener experiencia?</summary><p>No. Entrenamos desde quienes empiezan de cero hasta quienes buscan bajar su marca. El plan parte de tu nivel actual.</p></details>
 <details><summary>¿Puedo entrenar desde otro país?</summary><p>Sí. Todo es online: ves tu plan en la plataforma y tu coach te acompaña con mensajes, llamadas y sesiones virtuales.</p></details>
-<details><summary>¿Cómo pago?</summary><p>Online: tarifa mensual en dólares, con tarjeta o PayPal desde cualquier país de Latinoamérica y España. Presencial: en soles, con tarjeta, Yape o transferencia.</p></details>
+<details><summary>¿Cómo pago?</summary><p>Online: desde fuera de Perú pagas en dólares con tarjeta o PayPal; desde Perú pagas en soles con tarjeta o Yape. Presencial: en soles, con tarjeta, Yape o transferencia.</p></details>
 <details><summary>¿Necesito un reloj GPS?</summary><p>Es recomendable, pero no obligatorio. También puedes medir tus entrenos con el celular.</p></details>
 <details><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí, sin permanencia. Si cancelas, terminas el mes que ya pagaste.</p></details>
 </div></section>
@@ -226,6 +230,10 @@ document.getElementById('close').onclick=()=>nav.classList.remove('on');
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('on')));
 const tabs=document.querySelectorAll('[data-tab]');
 tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t.dataset.tab)});
+const cur=document.querySelectorAll('[data-cur]');
+const ponCur=c=>{cur.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cur===c));document.querySelectorAll('[data-usd]').forEach(e=>e.textContent=c==='pen'?e.dataset.pen:e.dataset.usd)};
+cur.forEach(b=>b.onclick=()=>ponCur(b.dataset.cur));
+try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==='America/Lima')ponCur('pen')}catch(e){}
 }
 </script>
 </body>

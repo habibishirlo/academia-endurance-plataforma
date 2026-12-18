@@ -75,7 +75,7 @@ function Ficha({ p, correr }) {
     <label>Modalidad<select value={f.modalidad} onChange={set('modalidad')}>{Object.entries(MODALIDADES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
     <label>Nivel<select value={f.nivel} onChange={set('nivel')}>{Object.entries(NIVELES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
     <label>{f.modalidad === 'presencial' ? 'Paquete' : 'Plan'}<select value={f.plan} onChange={set('plan')}><option value="">Sin plan</option>
-      {opciones.map(x => <option key={x.n} value={x.n}>{x.n} · {dinero(x.p, mon)}/mes</option>)}</select></label>
+      {opciones.map(x => <option key={x.n} value={x.n}>{x.n} · {dinero(x.p, mon)}{x.pen ? ' / ' + dinero(x.pen, 'PEN') : ''} al mes</option>)}</select></label>
     <label>Objetivo<select value={f.objetivo} onChange={set('objetivo')}><option value="">—</option>{OBJETIVOS.map(x => <option key={x}>{x}</option>)}</select></label>
     {f.modalidad === 'presencial' && <label>Clases por mes<input type="number" min="1" value={f.clases_mes} onChange={set('clases_mes')} /></label>}
     <label>Pagado hasta<input type="date" value={f.vence} onChange={set('vence')} /></label>
@@ -86,21 +86,23 @@ function Ficha({ p, correr }) {
 
 function NuevoPago({ p, per, correr }) {
   const presencial = p.modalidad === 'presencial'
-  const mon = moneda(p.modalidad)
   const t = tarifa(p)
   const inicio = () => { const h = iso(hoy()); return p.vence && p.vence >= h ? sumarDias(p.vence, 1) : h }
-  const calc = (desde, k) => { const d = DURACIONES.find(x => x.k === Number(k)) || DURACIONES[0]; return { hasta: masMeses(desde, d.k), monto: t ? Math.round(t.p * d.k * (1 - d.d) * 100) / 100 : '' } }
-  const base = () => { const desde = inicio(); return { desde, dur: 1, ...calc(desde, 1), clases: p.clases_mes, arrastre: per?.quedan || 0, nota: '' } }
+  const precio = m => t ? (m === 'PEN' && !presencial ? t.pen : t.p) : 0
+  const calc = (desde, k, m) => { const d = DURACIONES.find(x => x.k === Number(k)) || DURACIONES[0]; return { hasta: masMeses(desde, d.k), monto: t ? Math.round(precio(m) * d.k * (1 - d.d) * 100) / 100 : '' } }
+  const base = () => { const desde = inicio(), m = moneda(p.modalidad); return { desde, dur: 1, mon: m, ...calc(desde, 1, m), clases: p.clases_mes, arrastre: per?.quedan || 0, nota: '' } }
   const [abierto, setAbierto] = useState(false)
   const [f, setF] = useState(base)
   const set = k => e => {
     const v = e.target.value
     if (k === 'desde' && v) setF({ ...f, desde: v, hasta: masMeses(v, Number(f.dur)) })
-    else if (k === 'dur') setF({ ...f, dur: Number(v), ...calc(f.desde, v) })
+    else if (k === 'dur') setF({ ...f, dur: Number(v), ...calc(f.desde, v, f.mon) })
+    else if (k === 'mon') setF({ ...f, mon: v, ...calc(f.desde, f.dur, v) })
     else setF({ ...f, [k]: v })
   }
   if (!abierto) return <button className="mt" onClick={() => { setF(base()); setAbierto(true) }}>Registrar pago</button>
   const dur = DURACIONES.find(x => x.k === Number(f.dur))
+  const mon = f.mon
   async function guardar(e) {
     e.preventDefault()
     const ok = await correr(
@@ -111,7 +113,8 @@ function NuevoPago({ p, per, correr }) {
     if (ok) setAbierto(false)
   }
   return <form className="up mt" onSubmit={guardar}>
-    {!presencial && <label className="full">Duración<select value={f.dur} onChange={set('dur')}>{DURACIONES.map(x => <option key={x.k} value={x.k}>{x.n}{x.d ? ` (−${x.d * 100}%)` : ''}{t ? ' · ' + dinero(t.p * x.k * (1 - x.d), mon) : ''}</option>)}</select></label>}
+    {!presencial && <label>Moneda<select value={f.mon} onChange={set('mon')}><option value="USD">Dólares (internacional)</option><option value="PEN">Soles (Perú)</option></select></label>}
+    {!presencial && <label>Duración<select value={f.dur} onChange={set('dur')}>{DURACIONES.map(x => <option key={x.k} value={x.k}>{x.n}{x.d ? ` (−${x.d * 100}%)` : ''}{t ? ' · ' + dinero(precio(mon) * x.k * (1 - x.d), mon) : ''}</option>)}</select></label>}
     <label>Desde<input type="date" value={f.desde} onChange={set('desde')} required /></label>
     <label>Hasta<input type="date" value={f.hasta} onChange={set('hasta')} required /></label>
     <label>Monto ({mon === 'PEN' ? 'S/' : '$'})<input type="number" min="0" step="0.01" value={f.monto} onChange={set('monto')} /></label>

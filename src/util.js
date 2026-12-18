@@ -38,12 +38,12 @@ export function clasesPeriodo(pagos, asist) {
   return { pago, total, usadas, quedan: Math.max(0, total - usadas) }
 }
 
-// Catálogo de tarifas: online en dólares (tarifa plana mensual), presencial en soles (paquetes de clases)
+// Catálogo de tarifas: online en dólares (o soles si paga desde Perú), presencial en soles (paquetes de clases)
 export const NIVELES = { amateur: 'Amateur', alto: 'Alto rendimiento' }
 export const CATALOGO = {
   online: {
-    amateur: [{ n: 'Running', p: 52 }, { n: 'Running + Fuerza', p: 72 }, { n: 'Completo', p: 92 }],
-    alto: [{ n: 'Alto rendimiento', p: 120 }]
+    amateur: [{ n: 'Running', p: 52, pen: 180 }, { n: 'Running + Fuerza', p: 72, pen: 250 }, { n: 'Completo', p: 92, pen: 320 }],
+    alto: [{ n: 'Alto rendimiento', p: 120, pen: 420 }]
   },
   presencial: {
     amateur: [{ n: '8 clases', p: 160, c: 8 }, { n: '12 clases', p: 220, c: 12 }],

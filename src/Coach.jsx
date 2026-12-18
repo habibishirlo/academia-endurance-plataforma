@@ -24,7 +24,7 @@ export default function Coach() {
     setAlumnos((data || []).map(p => {
       const pg = (pagos || []).filter(x => x.alumno_id === p.id)
       const ultimo = [...pg].sort((a, b) => b.desde.localeCompare(a.desde))[0]
-      return { ...p, est: estado(p), mon: moneda(p.modalidad), monto: tarifa(p)?.p ?? (ultimo?.monto != null ? Number(ultimo.monto) : 0),
+      return { ...p, est: estado(p), mon: ultimo?.moneda || moneda(p.modalidad), monto: ultimo?.monto != null ? Number(ultimo.monto) / (ultimo.hasta && ultimo.desde ? Math.max(1, Math.round((new Date(ultimo.hasta) - new Date(ultimo.desde)) / (30.4 * 864e5))) : 1) : (tarifa(p)?.p ?? 0),
         per: p.modalidad === 'presencial' ? clasesPeriodo(pg, (asist || []).filter(x => x.alumno_id === p.id)) : null }
     }))
   }
@@ -60,7 +60,7 @@ export default function Coach() {
           {filas.map(a => <tr key={a.id} tabIndex={0} onClick={() => setAbierto(a.id)} onKeyDown={e => e.key === 'Enter' && setAbierto(a.id)}>
             <td data-l="Alumno"><b>{a.nombre || a.email}</b><br /><small className="mute">{a.pais} · {a.email}</small></td>
             <td data-l="Modalidad">{MODALIDADES[a.modalidad]}<br /><small className="mute">{NIVELES[a.nivel || 'amateur']}</small></td>
-            <td data-l="Plan / clases">{a.modalidad === 'presencial' ? (a.per ? `Le quedan ${a.per.quedan} de ${a.per.total}` : `${a.clases_mes} clases/mes`) : (a.plan ? `${a.plan} · ${tarifa(a) ? dinero(tarifa(a).p, a.mon) : ''}` : '—')}{a.modalidad === 'presencial' && a.plan ? <><br /><small className="mute">{a.plan}</small></> : null}</td>
+            <td data-l="Plan / clases">{a.modalidad === 'presencial' ? (a.per ? `Le quedan ${a.per.quedan} de ${a.per.total}` : `${a.clases_mes} clases/mes`) : (a.plan ? `${a.plan} · ${tarifa(a) ? dinero(a.mon === 'PEN' && tarifa(a).pen ? tarifa(a).pen : tarifa(a).p, a.mon) : ''}` : '—')}{a.modalidad === 'presencial' && a.plan ? <><br /><small className="mute">{a.plan}</small></> : null}</td>
             <td data-l="Objetivo">{a.objetivo || '—'}</td>
             <td data-l="Vence">{a.vence ? corta(parse(a.vence)) : '—'}</td>
             <td data-l="Estado"><span className={`pill p-${a.est.k}`}>{a.est.txt}{a.est.k === 'warn' ? ` · ${a.est.dias} d` : ''}</span></td>
